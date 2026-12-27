@@ -105,6 +105,7 @@ fun AvalokanHome(
     onViewAllCategoryClick: (String) -> Unit = {},
     onViewAllPlacesClick: () -> Unit = {},
     onViewAllNearbyClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
     viewModel: HomeScreenViewModel = hiltViewModel(),
     nearbyViewModel: NearbyHeritageViewModel = hiltViewModel()
 ) {
@@ -132,6 +133,7 @@ fun AvalokanHome(
             onExploreEventsClick = onExploreEventsClick,
             onViewAllCategoryClick = onViewAllCategoryClick,
             onViewAllPlacesClick = onViewAllPlacesClick,
+            onNotificationsClick = onNotificationsClick,
             onRetry = viewModel::retry,
             nearbyState = nearbyState,
             onViewAllNearbyClick = onViewAllNearbyClick,
@@ -153,6 +155,7 @@ private fun HomeContent(
     onExploreEventsClick: () -> Unit,
     onViewAllCategoryClick: (String) -> Unit,
     onViewAllPlacesClick: () -> Unit,
+    onNotificationsClick: () -> Unit = {},
     onRetry: () -> Unit,
     nearbyState: NearbyHeritageUiState = NearbyHeritageUiState.PermissionNotRequested,
     onViewAllNearbyClick: () -> Unit = {},
@@ -173,7 +176,7 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(Modifier.height(Spacing.medium))
-        TopIcons()
+        TopIcons(onNotificationsClick = onNotificationsClick)
         StoryCard(
             modifier = Modifier.padding(horizontal = 24.dp),
             storyState = heroStoryState,
@@ -235,7 +238,10 @@ private fun HomeContent(
 }
 
 @Composable
-private fun TopIcons(modifier: Modifier = Modifier) {
+private fun TopIcons(
+    onNotificationsClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -259,7 +265,7 @@ private fun TopIcons(modifier: Modifier = Modifier) {
         CircleIconButton(
             icon = Icons.Default.Notifications,
             contentDescription = stringResource(R.string.notifications),
-            onClick = { /* TODO: notifications */ },
+            onClick = onNotificationsClick,
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.primary,
             containerSize = 36.dp,

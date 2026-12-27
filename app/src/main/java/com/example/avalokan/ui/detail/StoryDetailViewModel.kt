@@ -24,6 +24,7 @@ package com.example.avalokan.ui.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.avalokan.data.local.PreferencesStore
 import com.example.avalokan.domain.model.Story
 import com.example.avalokan.domain.repository.StoryRepository
 import com.example.avalokan.ui.common.ContentState
@@ -33,6 +34,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,6 +43,7 @@ import javax.inject.Inject
 @HiltViewModel
 class StoryDetailViewModel @Inject constructor(
     private val storyRepository: StoryRepository,
+    private val userPreferences: PreferencesStore,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val storyId: String =
@@ -55,6 +58,53 @@ class StoryDetailViewModel @Inject constructor(
             SharingStarted.WhileSubscribed(5_000),
             ContentState.Loading
         )
+
+    // Mutable local mirrors so a tap is reflected immediately, before the
+    // DataStore write round-trips, while still following synced remote changes.
+    private val _likedStoryIds = MutableStateFlow<Set<String>>(emptySet())
+    val likedStoryIds: StateFlow<Set<String>> = _likedStoryIds.asStateFlow()
+
+    private val _savedStoryIds = MutableStateFlow<Set<String>>(emptySet())
+    val savedStoryIds: StateFlow<Set<String>> = _savedStoryIds.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            userPreferences.likedStoryIds.collect { _likedStoryIds.value = it }
+        }
+        viewModelScope.launch {
+            userPreferences.savedStoryIds.collect { _savedStoryIds.value = it }
+        }
+    }
+
+    /** Toggles like; returns true when the story is now liked. */
+    fun toggleLike(): Boolean {
+        if (storyId.isBlank()) return false
+        val current = _likedStoryIds.value.toMutableSet()
+        val nowLiked = if (!current.add(storyId)) {
+            current.remove(storyId)
+            false
+        } else {
+            true
+        }
+        _likedStoryIds.value = current
+        viewModelScope.launch { userPreferences.setLikedStoryIds(current) }
+        return nowLiked
+    }
+
+    /** Toggles save; returns true when the story is now saved. */
+    fun toggleSave(): Boolean {
+        if (storyId.isBlank()) return false
+        val current = _savedStoryIds.value.toMutableSet()
+        val nowSaved = if (!current.add(storyId)) {
+            current.remove(storyId)
+            false
+        } else {
+            true
+        }
+        _savedStoryIds.value = current
+        viewModelScope.launch { userPreferences.setSavedStoryIds(current) }
+        return nowSaved
+    }
 
     /** Restarts the item stream and forces a server read. */
     fun retry() {

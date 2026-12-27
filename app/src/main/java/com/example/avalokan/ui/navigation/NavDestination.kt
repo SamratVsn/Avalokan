@@ -58,6 +58,18 @@ sealed interface NavDestination {
         override val titleRes = R.string.editProfile
     }
 
+    /** Account security: password, email verification, reset links. */
+    data object Security : NavDestination {
+        override val route = "security"
+        override val titleRes = R.string.security
+    }
+
+    /** In-app updates feed opened from the Home notification bell. */
+    data object Updates : NavDestination {
+        override val route = "updates"
+        override val titleRes = R.string.notifications
+    }
+
     /** Full list of saved places, reached from Profile's "See all". */
     data object SavedPlaces : NavDestination {
         override val route = "saved_places"

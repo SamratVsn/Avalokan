@@ -85,17 +85,22 @@ fun LoginScreen(
     val isSignUpMode by viewModel.isSignUpMode.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val notice by viewModel.notice.collectAsState()
+    val isSendingReset by viewModel.isSendingReset.collectAsState()
 
     LoginContent(
         email = email,
         password = password,
         isSignUpMode = isSignUpMode,
         isLoading = isLoading,
+        isSendingReset = isSendingReset,
         canSubmitEmail = viewModel.canSubmitEmailAuth,
         error = error,
+        notice = notice,
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onToggleMode = viewModel::onToggleMode,
+        onForgotPassword = viewModel::onForgotPassword,
         onEmailSubmit = { viewModel.onEmailSubmit(onLoggedIn) },
         onGoogleSubmit = { viewModel.onGoogleSubmit(it, onLoggedIn) }
     )
@@ -107,11 +112,14 @@ private fun LoginContent(
     password: String,
     isSignUpMode: Boolean,
     isLoading: Boolean,
+    isSendingReset: Boolean = false,
     canSubmitEmail: Boolean,
     error: String?,
+    notice: String?,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onToggleMode: () -> Unit,
+    onForgotPassword: () -> Unit,
     onEmailSubmit: () -> Unit,
     onGoogleSubmit: (String) -> Unit
 ) {
@@ -200,6 +208,26 @@ private fun LoginContent(
                 color = MaterialTheme.colorScheme.error
             )
         }
+        if (notice != null) {
+            Text(
+                text = notice,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        if (!isSignUpMode) {
+            TextButton(
+                onClick = onForgotPassword,
+                enabled = !isLoading && !isSendingReset,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)
+            ) {
+                Text(
+                    text = if (isSendingReset) "Sending reset link…" else "Forgot password?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
         Button(
             onClick = {
                 dismissKeyboard()
@@ -262,9 +290,11 @@ private fun LoginPreview() {
             isLoading = false,
             canSubmitEmail = false,
             error = null,
+            notice = null,
             onEmailChange = {},
             onPasswordChange = {},
             onToggleMode = {},
+            onForgotPassword = {},
             onEmailSubmit = {},
             onGoogleSubmit = {}
         )

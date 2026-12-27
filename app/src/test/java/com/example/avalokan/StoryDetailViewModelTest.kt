@@ -28,6 +28,7 @@ import com.example.avalokan.ui.detail.StoryDetailViewModel
 import com.example.avalokan.ui.navigation.NavDestination
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -59,8 +60,10 @@ class StoryDetailViewModelTest {
     private fun viewModel(
         storyId: String = "boudhanath",
         repository: FakeStoryRepository = FakeStoryRepository(),
+        preferences: FakePreferencesStore = FakePreferencesStore(),
     ) = StoryDetailViewModel(
         repository,
+        preferences,
         SavedStateHandle(mapOf(NavDestination.StoryDetail.ARG to storyId)),
     )
 
@@ -99,5 +102,29 @@ class StoryDetailViewModelTest {
             assertTrue(awaitItem() is ContentState.Error)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `liking a story persists its id and toggles off again`() = runTest {
+        val prefs = FakePreferencesStore()
+        val vm = viewModel(preferences = prefs)
+
+        assertTrue(vm.toggleLike())
+        advanceUntilIdle()
+        assertEquals(setOf("boudhanath"), prefs.likedStoryIds.first())
+
+        assertEquals(false, vm.toggleLike())
+        advanceUntilIdle()
+        assertEquals(emptySet<String>(), prefs.likedStoryIds.first())
+    }
+
+    @Test
+    fun `saving a story persists its id`() = runTest {
+        val prefs = FakePreferencesStore()
+        val vm = viewModel(preferences = prefs)
+
+        assertTrue(vm.toggleSave())
+        advanceUntilIdle()
+        assertEquals(setOf("boudhanath"), prefs.savedStoryIds.first())
     }
 }

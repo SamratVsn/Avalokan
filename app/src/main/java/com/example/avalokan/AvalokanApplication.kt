@@ -23,13 +23,21 @@ package com.example.avalokan
 
 import android.app.Application
 import android.util.Log
+import com.example.avalokan.data.user.UserLibrarySync
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
 class AvalokanApplication : Application() {
+    @Inject
+    lateinit var userLibrarySync: UserLibrarySync
+
     override fun onCreate() {
         super.onCreate()
+        // Keeps saved/favourite/visited/story collections mirrored to the
+        // signed-in user's Firestore document while the app is running.
+        userLibrarySync.start()
         // Bootstrap the anonymous session off the cold-start path. Nothing on
         // the first frame needs it, and doing it here on the main thread only
         // delays the splash screen going away.

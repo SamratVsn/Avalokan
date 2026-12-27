@@ -45,11 +45,48 @@ interface PreferencesStore {
      */
     val visitedPlaceIds: Flow<Set<String>>
 
+    val likedStoryIds: Flow<Set<String>>
+    val savedStoryIds: Flow<Set<String>>
+
+    /** Epoch millis of the last local change to any synced collection; 0 if never changed. */
+    val libraryUpdatedAt: Flow<Long>
+
+    /**
+     * UID of the account that owns the local library, or null when the library
+     * belongs to a guest session. Used to avoid leaking one account's saved
+     * content into another account on a shared device.
+     */
+    val libraryOwnerUid: Flow<String?>
+
     suspend fun setNotificationsEnabled(enabled: Boolean)
     suspend fun setThemeChoice(choice: String)
     suspend fun setAvatarLocalUri(uri: String?)
     suspend fun setSavedPlaceIds(ids: Set<String>)
     suspend fun setFavoriteEventIds(ids: Set<String>)
     suspend fun setVisitedPlaceIds(ids: Set<String>)
+    suspend fun setLikedStoryIds(ids: Set<String>)
+    suspend fun setSavedStoryIds(ids: Set<String>)
+
+    /** Records the account that owns the local library without touching content. */
+    suspend fun setLibraryOwner(uid: String?)
+
+    /**
+     * Replaces every synced collection in one atomic DataStore edit, used when
+     * a newer Firestore snapshot wins over the local copy. Does not bump the
+     * local mutation timestamp — [updatedAt] comes from the remote document.
+     */
+    suspend fun applySyncedLibrary(
+        savedPlaceIds: Set<String>,
+        favoriteEventIds: Set<String>,
+        visitedPlaceIds: Set<String>,
+        likedStoryIds: Set<String>,
+        savedStoryIds: Set<String>,
+        updatedAt: Long,
+        ownerUid: String,
+    )
+
+    /** Removes only the synced library, leaving theme, notifications and avatar intact. */
+    suspend fun clearLibrary()
+
     suspend fun clearAll()
 }

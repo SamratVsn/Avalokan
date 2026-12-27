@@ -56,14 +56,18 @@ import com.example.avalokan.ui.navigation.NavDestination.NearbyHeritage
 import com.example.avalokan.ui.navigation.NavDestination.PlaceDetail
 import com.example.avalokan.ui.navigation.NavDestination.Profile
 import com.example.avalokan.ui.navigation.NavDestination.SavedPlaces
+import com.example.avalokan.ui.navigation.NavDestination.Security
 import com.example.avalokan.ui.navigation.NavDestination.Settings
 import com.example.avalokan.ui.navigation.NavDestination.StoryDetail
+import com.example.avalokan.ui.navigation.NavDestination.Updates
 import com.example.avalokan.ui.profile.EditProfileScreen
 import com.example.avalokan.ui.profile.ProfileScreen
 import com.example.avalokan.ui.profile.ProfileViewModel
 import com.example.avalokan.ui.profile.SavedPlacesScreen
+import com.example.avalokan.ui.settings.SecurityScreen
 import com.example.avalokan.ui.settings.SettingsScreen
 import com.example.avalokan.ui.settings.SettingsViewModel
+import com.example.avalokan.ui.updates.UpdatesScreen
 
 @Composable
 fun AvalokanNavHost(
@@ -98,7 +102,16 @@ fun AvalokanNavHost(
                     navController.navigate(CategoryPlaces.createRoute(category))
                 },
                 onViewAllPlacesClick = { navController.navigateTab(Discover.route) },
-                onViewAllNearbyClick = { navController.navigate(NearbyHeritage.route) }
+                onViewAllNearbyClick = { navController.navigate(NearbyHeritage.route) },
+                onNotificationsClick = { navController.navigate(Updates.route) }
+            )
+        }
+
+        composable(route = Updates.route) {
+            UpdatesScreen(
+                onBackClick = { navController.navigateUp() },
+                onStoryClick = { id -> navController.navigate(StoryDetail.createRoute(id)) },
+                onEventClick = { id -> navController.navigate(EventDetail.createRoute(id)) }
             )
         }
 
@@ -131,6 +144,7 @@ fun AvalokanNavHost(
                 onSeeAllSavedClick = { navController.navigate(SavedPlaces.route) },
                 onPlaceClick = { id -> navController.navigate(PlaceDetail.createRoute(id)) },
                 onEventClick = { id -> navController.navigate(EventDetail.createRoute(id)) },
+                onStoryClick = { id -> navController.navigate(StoryDetail.createRoute(id)) },
                 onDiscoverClick = { navController.navigateTab(Discover.route) },
                 onEventsClick = { navController.navigateTab(Events.route) }
             )
@@ -149,6 +163,7 @@ fun AvalokanNavHost(
             SettingsScreen(
                 onBackClick = { navController.navigateUp() },
                 onEditProfileClick = { navController.navigate(EditProfile.route) },
+                onSecurityClick = { navController.navigate(Security.route) },
                 onLoginClick = { navController.navigate(Login.route) },
                 onLogoutClick = {
                     settingsViewModel.signOut()
@@ -158,6 +173,12 @@ fun AvalokanNavHost(
                         }
                     }
                 }
+            )
+        }
+        composable(route = Security.route) {
+            SecurityScreen(
+                onBackClick = { navController.navigateUp() },
+                onLoginClick = { navController.navigate(Login.route) }
             )
         }
         composable(route = EditProfile.route){ entry ->

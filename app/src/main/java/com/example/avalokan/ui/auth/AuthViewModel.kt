@@ -53,9 +53,16 @@ class AuthViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    private val _notice = MutableStateFlow<String?>(null)
+    val notice: StateFlow<String?> = _notice.asStateFlow()
+
+    private val _isSendingReset = MutableStateFlow(false)
+    val isSendingReset: StateFlow<Boolean> = _isSendingReset.asStateFlow()
+
     fun onEmailChange(value: String) {
         _email.value = value
         _error.value = null
+        _notice.value = null
     }
 
     fun onPasswordChange(value: String) {
@@ -66,6 +73,7 @@ class AuthViewModel @Inject constructor(
     fun onToggleMode() {
         _isSignUpMode.value = !_isSignUpMode.value
         _error.value = null
+        _notice.value = null
     }
 
     val canSubmitEmailAuth: Boolean
@@ -102,6 +110,22 @@ class AuthViewModel @Inject constructor(
             _isLoading.value = false
             when (result) {
                 AuthResult.Success -> onSuccess()
+                is AuthResult.Error -> _error.value = result.message
+            }
+        }
+    }
+
+    fun onForgotPassword() {
+        if (_isLoading.value || _isSendingReset.value) return
+        viewModelScope.launch {
+            _isSendingReset.value = true
+            _error.value = null
+            _notice.value = null
+            val result = authRepository.sendPasswordResetEmail(_email.value)
+            _isSendingReset.value = false
+            when (result) {
+                AuthResult.Success -> _notice.value =
+                    "If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder."
                 is AuthResult.Error -> _error.value = result.message
             }
         }

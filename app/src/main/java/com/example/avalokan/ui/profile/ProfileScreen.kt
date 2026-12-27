@@ -75,6 +75,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.avalokan.R
 import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
+import com.example.avalokan.domain.model.Story
 import com.example.avalokan.ui.components.CircleIconButton
 import com.example.avalokan.ui.components.HeritageAvatar
 import com.example.avalokan.ui.components.HeritageImage
@@ -99,6 +100,7 @@ fun ProfileScreen(
     onSeeAllSavedClick: () -> Unit = {},
     onPlaceClick: (String) -> Unit = {},
     onEventClick: (String) -> Unit = {},
+    onStoryClick: (String) -> Unit = {},
     onDiscoverClick: () -> Unit = {},
     onEventsClick: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel()
@@ -111,6 +113,7 @@ fun ProfileScreen(
     val savedIds by viewModel.savedIds.collectAsState()
     val visitedPlaces by viewModel.visitedPlaces.collectAsState()
     val favoriteEvents by viewModel.favoriteEvents.collectAsState()
+    val savedStories by viewModel.savedStories.collectAsState()
 
     ProfileContent(
         userName = userName,
@@ -121,12 +124,14 @@ fun ProfileScreen(
         savedIds = savedIds,
         visitedPlaces = visitedPlaces,
         favoriteEvents = favoriteEvents,
+        savedStories = savedStories,
         onSettingsClick = onSettingsClick,
         onEditProfileClick = onEditProfileClick,
         onSeeAllSavedClick = onSeeAllSavedClick,
         onPlaceClick = onPlaceClick,
         onToggleSave = viewModel::toggleSave,
         onEventClick = onEventClick,
+        onStoryClick = onStoryClick,
         onDiscoverClick = onDiscoverClick,
         onEventsClick = onEventsClick
     )
@@ -142,12 +147,14 @@ private fun ProfileContent(
     savedIds: Set<String>,
     visitedPlaces: List<Place>,
     favoriteEvents: List<Event>,
+    savedStories: List<Story> = emptyList(),
     onSettingsClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onSeeAllSavedClick: () -> Unit,
     onPlaceClick: (String) -> Unit,
     onToggleSave: (String) -> Unit,
     onEventClick: (String) -> Unit,
+    onStoryClick: (String) -> Unit = {},
     onDiscoverClick: () -> Unit,
     onEventsClick: () -> Unit
 ) {
@@ -216,6 +223,13 @@ private fun ProfileContent(
             onEventsClick = onEventsClick,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
+        if (savedStories.isNotEmpty()) {
+            SavedStories(
+                savedStories = savedStories,
+                onStoryClick = onStoryClick,
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
         SettingsEntry(
             onClick = onSettingsClick,
             modifier = Modifier.padding(horizontal = 24.dp)
@@ -491,6 +505,78 @@ private fun FavoriteEventRow(event: Event, onClick: () -> Unit) {
 }
 
 @Composable
+private fun SavedStories(
+    savedStories: List<Story>,
+    onStoryClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(
+            title = "Saved Stories",
+            count = savedStories.size,
+            actionLabel = "",
+            onAction = null
+        )
+        savedStories.forEach { story ->
+            Card(
+                onClick = { onStoryClick(story.id) },
+                shape = StandardCardShape,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HeritageImage(
+                            imageUrl = story.imageUrl,
+                            contentDescription = story.title,
+                            fallbackIcon = Icons.Default.BookmarkBorder,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = story.title.ifBlank { stringResource(R.string.untitled) },
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = story.subtitle.ifBlank { story.badge.ifBlank { stringResource(R.string.no_description) } },
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (story.readTime.isNotBlank()) {
+                            Text(
+                                text = story.readTime,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SettingsEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
@@ -620,12 +706,14 @@ private fun ProfilePreview() {
             savedIds = emptySet(),
             visitedPlaces = emptyList(),
             favoriteEvents = emptyList(),
+            savedStories = emptyList(),
             onSettingsClick = {},
             onEditProfileClick = {},
             onSeeAllSavedClick = {},
             onPlaceClick = {},
             onToggleSave = {},
             onEventClick = {},
+            onStoryClick = {},
             onDiscoverClick = {},
             onEventsClick = {}
         )

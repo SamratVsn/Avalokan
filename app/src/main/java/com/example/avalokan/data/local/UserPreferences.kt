@@ -23,10 +23,12 @@ package com.example.avalokan.data.local
 
 import android.content.Context
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.avalokan.data.security.isSafeDocumentId
@@ -40,8 +42,24 @@ private val AVATAR_URI = stringPreferencesKey("avatar_uri")
 private val SAVED_PLACE_IDS = stringPreferencesKey("saved_place_ids")
 private val FAVORITE_EVENT_IDS = stringPreferencesKey("favorite_event_ids")
 private val VISITED_PLACE_IDS = stringPreferencesKey("visited_place_ids")
+private val LIKED_STORY_IDS = stringPreferencesKey("liked_story_ids")
+private val SAVED_STORY_IDS = stringPreferencesKey("saved_story_ids")
+private val LIBRARY_UPDATED_AT = longPreferencesKey("library_updated_at")
+private val LIBRARY_OWNER_UID = stringPreferencesKey("library_owner_uid")
 private val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
 private val THEME_CHOICE = stringPreferencesKey("theme_choice")
+
+private fun parseIds(raw: String?): Set<String> =
+    raw?.split(",")
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() && isSafeDocumentId(it) }
+        ?.toSet()
+        .orEmpty()
+
+private fun MutablePreferences.bumpLibraryTimestamp() {
+    val previous = this[LIBRARY_UPDATED_AT] ?: 0L
+    this[LIBRARY_UPDATED_AT] = maxOf(System.currentTimeMillis(), previous + 1)
+}
 
 private val Context.userPrefsStore by preferencesDataStore(
     name = PREFS_NAME,
@@ -82,55 +100,109 @@ class UserPreferences(private val context: Context) : PreferencesStore {
 
     override val savedPlaceIds: Flow<Set<String>> = context.userPrefsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-        .map { prefs ->
-            prefs[SAVED_PLACE_IDS]
-                ?.split(",")
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
-                ?.toSet()
-                .orEmpty()
-        }
+        .map { prefs -> parseIds(prefs[SAVED_PLACE_IDS]) }
 
     override suspend fun setSavedPlaceIds(ids: Set<String>) {
         val safe = ids.filter { isSafeDocumentId(it) }.toSet()
         context.userPrefsStore.edit { prefs ->
             prefs[SAVED_PLACE_IDS] = safe.joinToString(",")
+            prefs.bumpLibraryTimestamp()
         }
     }
 
     override val favoriteEventIds: Flow<Set<String>> = context.userPrefsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-        .map { prefs ->
-            prefs[FAVORITE_EVENT_IDS]
-                ?.split(",")
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
-                ?.toSet()
-                .orEmpty()
-        }
+        .map { prefs -> parseIds(prefs[FAVORITE_EVENT_IDS]) }
 
     override suspend fun setFavoriteEventIds(ids: Set<String>) {
         val safe = ids.filter { isSafeDocumentId(it) }.toSet()
         context.userPrefsStore.edit { prefs ->
             prefs[FAVORITE_EVENT_IDS] = safe.joinToString(",")
+            prefs.bumpLibraryTimestamp()
         }
     }
 
     override val visitedPlaceIds: Flow<Set<String>> = context.userPrefsStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-        .map { prefs ->
-            prefs[VISITED_PLACE_IDS]
-                ?.split(",")
-                ?.map { it.trim() }
-                ?.filter { it.isNotEmpty() }
-                ?.toSet()
-                .orEmpty()
-        }
+        .map { prefs -> parseIds(prefs[VISITED_PLACE_IDS]) }
 
     override suspend fun setVisitedPlaceIds(ids: Set<String>) {
         val safe = ids.filter { isSafeDocumentId(it) }.toSet()
         context.userPrefsStore.edit { prefs ->
             prefs[VISITED_PLACE_IDS] = safe.joinToString(",")
+            prefs.bumpLibraryTimestamp()
+        }
+    }
+
+    override val likedStoryIds: Flow<Set<String>> = context.userPrefsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs -> parseIds(prefs[LIKED_STORY_IDS]) }
+
+    override suspend fun setLikedStoryIds(ids: Set<String>) {
+        val safe = ids.filter { isSafeDocumentId(it) }.toSet()
+        context.userPrefsStore.edit { prefs ->
+            prefs[LIKED_STORY_IDS] = safe.joinToString(",")
+            prefs.bumpLibraryTimestamp()
+        }
+    }
+
+    override val savedStoryIds: Flow<Set<String>> = context.userPrefsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs -> parseIds(prefs[SAVED_STORY_IDS]) }
+
+    override suspend fun setSavedStoryIds(ids: Set<String>) {
+        val safe = ids.filter { isSafeDocumentId(it) }.toSet()
+        context.userPrefsStore.edit { prefs ->
+            prefs[SAVED_STORY_IDS] = safe.joinToString(",")
+            prefs.bumpLibraryTimestamp()
+        }
+    }
+
+    override val libraryUpdatedAt: Flow<Long> = context.userPrefsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs -> prefs[LIBRARY_UPDATED_AT] ?: 0L }
+
+    override val libraryOwnerUid: Flow<String?> = context.userPrefsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs -> prefs[LIBRARY_OWNER_UID]?.takeIf { it.isNotBlank() } }
+
+    override suspend fun setLibraryOwner(uid: String?) {
+        val safe = uid?.takeIf { isSafeDocumentId(it) }
+        context.userPrefsStore.edit { prefs ->
+            if (safe == null) prefs.remove(LIBRARY_OWNER_UID) else prefs[LIBRARY_OWNER_UID] = safe
+        }
+    }
+
+    override suspend fun applySyncedLibrary(
+        savedPlaceIds: Set<String>,
+        favoriteEventIds: Set<String>,
+        visitedPlaceIds: Set<String>,
+        likedStoryIds: Set<String>,
+        savedStoryIds: Set<String>,
+        updatedAt: Long,
+        ownerUid: String,
+    ) {
+        fun Set<String>.safeSorted() = filter { isSafeDocumentId(it) }.sorted().joinToString(",")
+        context.userPrefsStore.edit { prefs ->
+            prefs[SAVED_PLACE_IDS] = savedPlaceIds.safeSorted()
+            prefs[FAVORITE_EVENT_IDS] = favoriteEventIds.safeSorted()
+            prefs[VISITED_PLACE_IDS] = visitedPlaceIds.safeSorted()
+            prefs[LIKED_STORY_IDS] = likedStoryIds.safeSorted()
+            prefs[SAVED_STORY_IDS] = savedStoryIds.safeSorted()
+            prefs[LIBRARY_UPDATED_AT] = updatedAt
+            if (isSafeDocumentId(ownerUid)) prefs[LIBRARY_OWNER_UID] = ownerUid
+        }
+    }
+
+    override suspend fun clearLibrary() {
+        context.userPrefsStore.edit { prefs ->
+            prefs.remove(SAVED_PLACE_IDS)
+            prefs.remove(FAVORITE_EVENT_IDS)
+            prefs.remove(VISITED_PLACE_IDS)
+            prefs.remove(LIKED_STORY_IDS)
+            prefs.remove(SAVED_STORY_IDS)
+            prefs.remove(LIBRARY_UPDATED_AT)
+            prefs.remove(LIBRARY_OWNER_UID)
         }
     }
 

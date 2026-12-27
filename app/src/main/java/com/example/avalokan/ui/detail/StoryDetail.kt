@@ -62,11 +62,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,19 +100,32 @@ fun StoryDetailScreen(
     viewModel: StoryDetailViewModel = hiltViewModel()
 ) {
     val storyState by viewModel.storyState.collectAsState()
+    val likedStoryIds by viewModel.likedStoryIds.collectAsState()
+    val savedStoryIds by viewModel.savedStoryIds.collectAsState()
     DetailBody(
         state = storyState,
         kind = "story",
         onBackClick = onBackClick,
         onRetry = viewModel::retry
     ) { story ->
-        StoryDetailContent(story = story, onBackClick = onBackClick)
+        StoryDetailContent(
+            story = story,
+            isLiked = story.id in likedStoryIds,
+            isSaved = story.id in savedStoryIds,
+            onToggleLike = viewModel::toggleLike,
+            onToggleSave = viewModel::toggleSave,
+            onBackClick = onBackClick
+        )
     }
 }
 
 @Composable
 private fun StoryDetailContent(
     story: Story,
+    isLiked: Boolean,
+    isSaved: Boolean,
+    onToggleLike: () -> Boolean,
+    onToggleSave: () -> Boolean,
     onBackClick: () -> Unit
 ) {
     val blocks = remember(story.description) { parseStoryBody(story.description) }
@@ -131,8 +141,6 @@ private fun StoryDetailContent(
     val snackbarHost = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var isLiked by rememberSaveable { mutableStateOf(false) }
-    var isSaved by rememberSaveable { mutableStateOf(false) }
     val onShareClick = {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -149,15 +157,15 @@ private fun StoryDetailContent(
                 isLiked = isLiked,
                 isSaved = isSaved,
                 onLike = {
-                    isLiked = !isLiked
-                    if (isLiked) scope.launch { snackbarHost.showSnackbar("Thanks for the love!") }
+                    val nowLiked = onToggleLike()
+                    if (nowLiked) scope.launch { snackbarHost.showSnackbar("Thanks for the love!") }
                 },
                 onShare = onShareClick,
                 onSave = {
-                    isSaved = !isSaved
+                    val nowSaved = onToggleSave()
                     scope.launch {
                         snackbarHost.showSnackbar(
-                            if (isSaved) "Saved to Collection" else "Removed from Collection"
+                            if (nowSaved) "Saved to Collection" else "Removed from Collection"
                         )
                     }
                 }

@@ -29,8 +29,10 @@ import com.example.avalokan.data.user.UserProfile
 import com.example.avalokan.data.user.UserRepository
 import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
+import com.example.avalokan.domain.model.Story
 import com.example.avalokan.domain.repository.EventRepository
 import com.example.avalokan.domain.repository.PlaceRepository
+import com.example.avalokan.domain.repository.StoryRepository
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,6 +63,7 @@ class ProfileViewModel @Inject constructor(
     private val userPreferences: PreferencesStore,
     placeRepository: PlaceRepository,
     eventRepository: EventRepository,
+    storyRepository: StoryRepository,
     private val userRepository: UserRepository,
     private val avatarStore: AvatarStore,
 ) : ViewModel() {
@@ -126,6 +129,15 @@ class ProfileViewModel @Inject constructor(
         userPreferences.favoriteEventIds
     ) { remote, ids ->
         ids.mapNotNull { id -> remote.find { it.id == id } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Saved stories that still exist, most recently saved first. */
+    val savedStories: StateFlow<List<Story>> = combine(
+        storyRepository.observeStories(),
+        userPreferences.savedStoryIds
+    ) { remote, ids ->
+        val byId = remote.associateBy { it.id }
+        ids.reversed().mapNotNull { byId[it] }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**

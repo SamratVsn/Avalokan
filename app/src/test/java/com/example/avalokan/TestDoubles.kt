@@ -150,7 +150,11 @@ internal class FakePreferencesStore : PreferencesStore {
     private val saved = MutableStateFlow(emptySet<String>())
     private val favorites = MutableStateFlow(emptySet<String>())
     private val visited = MutableStateFlow(emptySet<String>())
+    private val likedStories = MutableStateFlow(emptySet<String>())
+    private val savedStories = MutableStateFlow(emptySet<String>())
     private val avatar = MutableStateFlow<String?>(null)
+    private val updatedAt = MutableStateFlow(0L)
+    private val ownerUid = MutableStateFlow<String?>(null)
 
     override val notificationsEnabled: Flow<Boolean> = flowOf(true)
     override val themeChoice: Flow<String> = flowOf(PreferencesStore.THEME_SYSTEM)
@@ -158,6 +162,14 @@ internal class FakePreferencesStore : PreferencesStore {
     override val savedPlaceIds: Flow<Set<String>> = saved
     override val favoriteEventIds: Flow<Set<String>> = favorites
     override val visitedPlaceIds: Flow<Set<String>> = visited
+    override val likedStoryIds: Flow<Set<String>> = likedStories
+    override val savedStoryIds: Flow<Set<String>> = savedStories
+    override val libraryUpdatedAt: Flow<Long> = updatedAt
+    override val libraryOwnerUid: Flow<String?> = ownerUid
+
+    private fun bumpTimestamp() {
+        updatedAt.value = maxOf(System.currentTimeMillis(), updatedAt.value + 1)
+    }
 
     override suspend fun setNotificationsEnabled(enabled: Boolean) = Unit
     override suspend fun setThemeChoice(choice: String) = Unit
@@ -168,20 +180,63 @@ internal class FakePreferencesStore : PreferencesStore {
 
     override suspend fun setSavedPlaceIds(ids: Set<String>) {
         saved.value = ids
+        bumpTimestamp()
     }
 
     override suspend fun setFavoriteEventIds(ids: Set<String>) {
         favorites.value = ids
+        bumpTimestamp()
     }
 
     override suspend fun setVisitedPlaceIds(ids: Set<String>) {
         visited.value = ids
+        bumpTimestamp()
     }
 
-    override suspend fun clearAll() {
+    override suspend fun setLikedStoryIds(ids: Set<String>) {
+        likedStories.value = ids
+        bumpTimestamp()
+    }
+
+    override suspend fun setSavedStoryIds(ids: Set<String>) {
+        savedStories.value = ids
+        bumpTimestamp()
+    }
+
+    override suspend fun setLibraryOwner(uid: String?) {
+        ownerUid.value = uid
+    }
+
+    override suspend fun applySyncedLibrary(
+        savedPlaceIds: Set<String>,
+        favoriteEventIds: Set<String>,
+        visitedPlaceIds: Set<String>,
+        likedStoryIds: Set<String>,
+        savedStoryIds: Set<String>,
+        updatedAt: Long,
+        ownerUid: String,
+    ) {
+        saved.value = savedPlaceIds
+        favorites.value = favoriteEventIds
+        visited.value = visitedPlaceIds
+        likedStories.value = likedStoryIds
+        savedStories.value = savedStoryIds
+        this.updatedAt.value = updatedAt
+        this.ownerUid.value = ownerUid
+    }
+
+    override suspend fun clearLibrary() {
         saved.value = emptySet()
         favorites.value = emptySet()
         visited.value = emptySet()
+        likedStories.value = emptySet()
+        savedStories.value = emptySet()
+        updatedAt.value = 0L
+        ownerUid.value = null
+    }
+
+    override suspend fun clearAll() {
+        clearLibrary()
         avatar.value = null
     }
 }

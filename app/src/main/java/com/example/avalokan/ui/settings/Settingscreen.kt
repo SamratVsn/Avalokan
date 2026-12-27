@@ -112,6 +112,7 @@ private const val THIRD_PARTY_NOTICES_URL =
 fun SettingsScreen(
     onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
+    onSecurityClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     onLoginClick: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
@@ -167,7 +168,8 @@ fun SettingsScreen(
         onLogoutClick = onLogoutClick,
         onLoginClick = onLoginClick,
         onBackClick = onBackClick,
-        onEditProfileClick = onEditProfileClick
+        onEditProfileClick = onEditProfileClick,
+        onSecurityClick = onSecurityClick
     )
 }
 
@@ -179,6 +181,7 @@ private fun SettingsContent(
     onThemeCycle: () -> Unit,
     onBackClick: () -> Unit,
     onEditProfileClick: () -> Unit,
+    onSecurityClick: () -> Unit,
     onClearCache: () -> Unit,
     onResetSettings: () -> Unit,
     onSendSuggestions: () -> Unit,
@@ -225,6 +228,7 @@ private fun SettingsContent(
                 notificationsChecked = uiState.notificationsEnabled && notificationsGranted,
                 onNotificationsChange = onNotificationsChange,
                 onEditProfileClick = onEditProfileClick,
+                onSecurityClick = onSecurityClick,
                 modifier = Modifier.padding(horizontal = Spacing.sidePadding)
             )
             AppearanceSection(
@@ -374,6 +378,7 @@ private fun AccountSetting(
     notificationsChecked: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
     onEditProfileClick: () -> Unit,
+    onSecurityClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -402,7 +407,8 @@ private fun AccountSetting(
                     icon = Icons.Default.Shield,
                     iconBg = SageSoft,
                     iconTint = PrimaryGreen,
-                    name = stringResource(R.string.security)
+                    name = stringResource(R.string.security),
+                    onClick = onSecurityClick
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -741,6 +747,7 @@ private fun SettingsPreview() {
             onThemeCycle = {},
             onBackClick = {},
             onEditProfileClick = {},
+            onSecurityClick = {},
             onClearCache = {},
             onResetSettings = {},
             onSendSuggestions = {},

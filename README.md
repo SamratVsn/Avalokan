@@ -29,11 +29,13 @@ Avalokan puts that experience in one place: browse heritage sites, read editoria
 - **Search and filter** — find places by name and narrow the list by category.
 - **Read stories** — a featured Story of the Day and full editorial story screens.
 - **Find events** — a featured festival, an upcoming events list, and a Book Now action that opens the organizer's link when one is available.
-- **Save for later** — bookmark places and favorite events locally, with or without an account.
-- **Optional account** — continue anonymously, or sign in with email/password or Google to sync your display name and bio.
-- **Profile** — display name, bio, a photo picked from your device, and your saved places and favorite events.
-- **Settings** — light, dark, or system theme; clear cached content; reset local data; sign out.
-- **Offline-friendly** — Firestore content is cached in Room and the last good copy stays on screen when a network request fails.
+- **Save for later** — bookmark places, favorite events, mark visited places, and like or save stories. Collections are stored locally first and sync to your account's Firestore document when you sign in.
+- **Optional account** — continue anonymously, or sign in with email/password or Google to sync your display name, bio, and collections across devices. Guest collections are merged into the account on first sign-in.
+- **Account security** — forgot-password reset emails, in-app password change with re-authentication, and email verification links from the Security screen.
+- **In-app updates** — the Home bell opens an Updates feed built from cached stories and events.
+- **Profile** — display name, bio, a photo picked from your device, saved places, visited places, favorite events, and saved stories.
+- **Settings** — light, dark, or system theme; account security; clear cached content; reset local data; sign out.
+- **Offline-friendly** — Firestore content is cached in Room and the last good copy stays on screen when a network request fails. Saved collections remain editable offline and reconcile on reconnect.
 - **Clear screen states** — loading, empty, and error views with retry actions on the main list screens.
 
 ## Technology
@@ -58,6 +60,10 @@ The app is split into three layers: `ui/` for Compose screens and ViewModels, `d
 
 Content is read from Cloud Firestore and cached in Room. The UI observes Room, so screens stay responsive and readable offline; Firestore updates are written into the cache in the background. Hilt wires the layers together, and local preferences such as theme and saved IDs live in DataStore.
 
+### Account collections and sync
+
+Saved places, favorite events, visited places, liked stories, and saved stories are persisted in DataStore as the source of truth for the UI and mirrored to fields on `users/{uid}` in Firestore (`savedPlaceIds`, `favoriteEventIds`, `visitedPlaceIds`, `likedStoryIds`, `savedStoryIds`, `collectionsUpdatedAt`). `UserLibrarySync` reconciles the two with last-writer-wins timestamps: guest libraries stay strictly local, a guest library is unioned into an account on first sign-in, and signing out clears account-owned local collections so they cannot leak to another account on a shared device. Firestore security rules in `firestore.rules` make `places`, `events`, and `stories` public read-only content and restrict `users/{uid}` to its owner.
+
 ### Nearby Heritage and location privacy
 
 Nearby distances are computed entirely on the device. `GetNearbyHeritageUseCase` validates coordinates, measures each place with the Haversine formula, and sorts nearest first; `NearbyHeritageViewModel` combines one fresh location fix with Room's cached place list. No external places API is used, no coordinates are sent to Firebase, and the fix itself is never persisted.
@@ -76,9 +82,12 @@ The manifest declares only `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` (
 
 1. Create a Firebase project and add an Android app with the package name `com.example.avalokan`.
 2. Enable **Anonymous**, **Email/Password**, and **Google** sign-in.
-3. Create a Cloud Firestore database with `places`, `events`, and `stories` collections. Profile data uses a `users` collection.
-4. Download `google-services.json` and place it in `app/`.
-5. Copy `secrets.properties.example` to `secrets.properties` and set `GOOGLE_SERVER_CLIENT_ID` to your Firebase web client ID. Both files are kept out of version control.
+3. Create a Cloud Firestore database with `places`, `events`, and `stories` collections. Profile data and synced collections use a `users` collection.
+4. Deploy the included security rules, for example with the Firebase CLI (`firebase deploy --only firestore:rules` using the checked-in `firebase.json` and `firestore.rules`), or paste `firestore.rules` into the Firestore Rules tab in the console.
+5. Download `google-services.json` and place it in `app/`.
+6. Copy `secrets.properties.example` to `secrets.properties` and set `GOOGLE_SERVER_CLIENT_ID` to your Firebase web client ID. Both files are kept out of version control.
+
+Password reset and email verification use Firebase Authentication's built-in email templates; configure the sender name and template details in the Firebase console if needed.
 
 ### Run the app
 
@@ -101,7 +110,7 @@ cd Avalokan
 
 Avalokan is a **working beta**. Browsing, search, stories, events, saving, profiles, and authentication work end to end. It is not production-ready and is not published on Google Play.
 
-Some parts are intentionally simple for now: the Book Now action opens the organizer's link when one is available rather than processing a booking in the app, notifications and the place gallery are placeholders, saved content and avatars stay on the device, and there is no cross-device sync for collections. Nearby Heritage lists only places that have valid latitude/longitude in the synced catalogue; places without coordinates are omitted rather than guessed, and distance is straight-line great-circle distance rather than travel distance.
+Some parts are intentionally simple for now: the Book Now action opens the organizer's link when one is available rather than processing a booking in the app, the updates feed is generated in-app from cached stories and events rather than push notifications (FCM), the place gallery remains a placeholder, and avatars stay on the device. Synced collections use last-writer-wins reconciliation by timestamp rather than real-time merge per item, so concurrent offline edits on two devices are not combined field-by-field. Nearby Heritage lists only places that have valid latitude/longitude in the synced catalogue; places without coordinates are omitted rather than guessed, and distance is straight-line great-circle distance rather than travel distance.
 
 ## Contributing
 

@@ -26,6 +26,7 @@ import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.google.android.gms.tasks.Task
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
@@ -40,14 +41,29 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 sealed interface AuthResult {
     data object Success : AuthResult
     data class Error(val message: String) : AuthResult
+}
+
+/** Read-only view of the signed-in account for the Security screen. */
+data class AccountInfo(
+    val email: String? = null,
+    val isEmailVerified: Boolean = false,
+    val hasPasswordSignIn: Boolean = false,
+    val isAnonymous: Boolean = true,
+)
+
+private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { value -> cont.resume(value) { _, _, _ -> } }
+    addOnFailureListener { error -> cont.resumeWithException(error) }
 }
 
 internal fun authErrorMessageFor(code: String?): String? = when (code) {
@@ -69,6 +85,8 @@ internal fun authErrorMessageFor(code: String?): String? = when (code) {
         "Too many attempts. Please wait a few minutes and try again."
     "ERROR_OPERATION_NOT_ALLOWED" ->
         "This sign-in method isn’t available right now. Please try another."
+    "ERROR_REQUIRES_RECENT_LOGIN", "ERROR_CREDENTIAL_TOO_OLD_LOGIN_AGAIN" ->
+        "Please sign in again before changing your password."
     else -> null
 }
 
@@ -103,6 +121,19 @@ class AuthRepository @Inject constructor(
 
     val isSignedInWithAccount: Boolean
         get() = auth.currentUser?.let { !it.isAnonymous } ?: false
+
+    val accountInfo: Flow<AccountInfo?> = currentUser.map { user ->
+        user?.let {
+            AccountInfo(
+                email = it.email?.takeIf { value -> value.isNotBlank() },
+                isEmailVerified = it.isEmailVerified,
+                hasPasswordSignIn = it.providerData.any { provider ->
+                    provider.providerId == EmailAuthProvider.PROVIDER_ID
+                },
+                isAnonymous = it.isAnonymous,
+            )
+        }
+    }
 
     suspend fun signInEmail(email: String, password: String) : AuthResult {
         if(!isValidEmail(email)){
@@ -147,6 +178,79 @@ class AuthRepository @Inject constructor(
                     .addOnSuccessListener { cont.resume(Unit) {} }
                     .addOnFailureListener { cont.resumeWithException(it) }
             }
+            // Ask Firebase to send the verification link after sign-up. A
+            // failure here must not turn a successful account creation into an
+            // error; the Security screen can resend it later.
+            auth.currentUser?.sendEmailVerification()
+                ?.addOnFailureListener { e ->
+                    Log.w("AvalokanRepo", "Verification email failed to send", e)
+                }
+            AuthResult.Success
+        }.getOrElse { AuthResult.Error(friendlyMessage(it)) }
+    }
+
+    /**
+     * Sends a Firebase password-reset email. Unknown addresses report success so
+     * the screen cannot be used to probe which emails have accounts.
+     */
+    suspend fun sendPasswordResetEmail(email: String): AuthResult {
+        if (!isValidEmail(email)) {
+            return AuthResult.Error(
+                authErrorMessageFor("ERROR_INVALID_EMAIL")
+                    ?: "That email address doesn’t look right. Please check it and try again.",
+            )
+        }
+        return runCatching {
+            auth.sendPasswordResetEmail(email.trim()).awaitResult()
+            AuthResult.Success
+        }.getOrElse { error ->
+            val code = (error as? FirebaseAuthException)?.errorCode
+            if (code == "ERROR_USER_NOT_FOUND") {
+                AuthResult.Success
+            } else {
+                AuthResult.Error(friendlyMessage(error))
+            }
+        }
+    }
+
+    /**
+     * Re-authenticates with the current password and updates it. Firebase
+     * requires a recent login for this sensitive operation.
+     */
+    suspend fun changePassword(currentPassword: String, newPassword: String): AuthResult {
+        signUpPasswordError(newPassword)?.let { return AuthResult.Error(it) }
+        val user = auth.currentUser
+        if (user == null || user.isAnonymous) {
+            return AuthResult.Error("Sign in with an account before changing your password.")
+        }
+        val email = user.email
+        if (email.isNullOrBlank()) {
+            return AuthResult.Error(
+                "This account doesn’t use an email and password. Use “Reset password” with your email instead."
+            )
+        }
+        if (currentPassword.isEmpty()) {
+            return AuthResult.Error("Enter your current password.")
+        }
+        return runCatching {
+            val credential = EmailAuthProvider.getCredential(email, currentPassword)
+            user.reauthenticate(credential).awaitResult()
+            user.updatePassword(newPassword).awaitResult()
+            AuthResult.Success
+        }.getOrElse { AuthResult.Error(friendlyMessage(it)) }
+    }
+
+    /** Resends Firebase's verification link to the signed-in email account. */
+    suspend fun sendVerificationEmail(): AuthResult {
+        val user = auth.currentUser
+        if (user == null || user.isAnonymous || user.email.isNullOrBlank()) {
+            return AuthResult.Error("Sign in with an email account first.")
+        }
+        if (user.isEmailVerified) {
+            return AuthResult.Success
+        }
+        return runCatching {
+            user.sendEmailVerification().awaitResult()
             AuthResult.Success
         }.getOrElse { AuthResult.Error(friendlyMessage(it)) }
     }

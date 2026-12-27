@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// Avalokan Firestore security rules
+// Deploy with: firebase deploy --only firestore:rules
+//
+// Content collections are public, curated and read-only from the app; this
+// also lets cached content load on a cold start before the anonymous auth
+// bootstrap finishes. Only the owner may read or write their own profile and
+// synced library document.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function allowedUserFields() {
+      return [
+        'displayName',
+        'bio',
+        'avatarUrl',
+        'updatedAt',
+        'savedPlaceIds',
+        'favoriteEventIds',
+        'visitedPlaceIds',
+        'likedStoryIds',
+        'savedStoryIds',
+        'collectionsUpdatedAt'
+      ];
+    }
+
+    match /places/{placeId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /stories/{storyId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(allowedUserFields());
+      allow delete: if isOwner(userId);
+    }
+
+    // Everything else is denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

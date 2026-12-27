@@ -57,7 +57,7 @@ class ProfileViewModelTest {
     fun `saved stat matches the saved places list`() = runTest {
         val prefs = FakePreferencesStore()
         prefs.setSavedPlaceIds(setOf("kathmandu-durbar"))
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.savedPlaces.test {
             skipItems(1) // stateIn replays its empty initial value first
@@ -75,7 +75,7 @@ class ProfileViewModelTest {
     @Test
     fun `stats follow changes to the saved places list`() = runTest {
         val prefs = FakePreferencesStore()
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.stats.test {
             prefs.setSavedPlaceIds(setOf("kathmandu-durbar", "lumbini-garden"))
@@ -92,7 +92,7 @@ class ProfileViewModelTest {
     fun `favorite stat matches the favorite events list`() = runTest {
         val prefs = FakePreferencesStore()
         prefs.setFavoriteEventIds(setOf("dashain-festival"))
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.stats.test {
             var latest = awaitItem()
@@ -108,7 +108,7 @@ class ProfileViewModelTest {
     fun `visited stat is driven by the explicit visited set`() = runTest {
         val prefs = FakePreferencesStore()
         prefs.setVisitedPlaceIds(setOf("kathmandu-durbar"))
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.stats.test {
             var latest = awaitItem()
@@ -135,7 +135,7 @@ class ProfileViewModelTest {
         prefs.setSavedPlaceIds(setOf("lumbini-garden"))
         prefs.setFavoriteEventIds(setOf("heritage-walk"))
         prefs.setVisitedPlaceIds(setOf("kathmandu-durbar"))
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.stats.test {
             var latest = awaitItem()
@@ -153,7 +153,7 @@ class ProfileViewModelTest {
     fun `visited ids that match no place are not counted`() = runTest {
         val prefs = FakePreferencesStore()
         prefs.setVisitedPlaceIds(setOf("kathmandu-durbar", "a-place-that-was-deleted"))
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.stats.test {
             var latest = awaitItem()
@@ -167,7 +167,7 @@ class ProfileViewModelTest {
     fun `saved ids that match no place are not counted`() = runTest {
         val prefs = FakePreferencesStore()
         prefs.setSavedPlaceIds(setOf("kathmandu-durbar", "a-place-that-was-deleted"))
-        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeUserRepository(), FakeAvatarStore())
+        val vm = ProfileViewModel(prefs, FakePlaceRepository(), FakeEventRepository(), FakeStoryRepository(), FakeUserRepository(), FakeAvatarStore())
 
         vm.stats.test {
             skipItems(1)
@@ -184,6 +184,7 @@ class ProfileViewModelTest {
             prefs,
             FakePlaceRepository(),
             FakeEventRepository(),
+            FakeStoryRepository(),
             FakeUserRepository(),
             avatarStore,
         )
@@ -204,6 +205,7 @@ class ProfileViewModelTest {
             prefs,
             FakePlaceRepository(),
             FakeEventRepository(),
+            FakeStoryRepository(),
             FakeUserRepository(),
             avatarStore,
         )
@@ -215,6 +217,27 @@ class ProfileViewModelTest {
     }
 
     @Test
+    fun `saved stories are resolved from persisted ids and catalogue`() = runTest {
+        val prefs = FakePreferencesStore()
+        prefs.setSavedStoryIds(setOf("boudhanath"))
+        val vm = ProfileViewModel(
+            prefs,
+            FakePlaceRepository(),
+            FakeEventRepository(),
+            FakeStoryRepository(),
+            FakeUserRepository(),
+            FakeAvatarStore(),
+        )
+
+        vm.savedStories.test {
+            var latest = awaitItem()
+            while (latest.isEmpty()) latest = awaitItem()
+            assertEquals(listOf("boudhanath"), latest.map { it.id })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `clearing avatar deletes the local file and uri`() = runTest {
         val prefs = FakePreferencesStore()
         prefs.setAvatarLocalUri("file:///files/avatars/old.jpg")
@@ -223,6 +246,7 @@ class ProfileViewModelTest {
             prefs,
             FakePlaceRepository(),
             FakeEventRepository(),
+            FakeStoryRepository(),
             FakeUserRepository(),
             avatarStore,
         )
