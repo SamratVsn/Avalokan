@@ -31,6 +31,8 @@ import com.example.avalokan.data.local.AvatarStore
 import com.example.avalokan.data.local.LocalAvatarStore
 import com.example.avalokan.data.local.PreferencesStore
 import com.example.avalokan.data.local.UserPreferences
+import com.example.avalokan.data.location.DefaultLocationRepository
+import com.example.avalokan.data.location.FusedLocationProvider
 import com.example.avalokan.data.place.FirestorePlaceRepository
 import com.example.avalokan.data.place.PlaceDao
 import com.example.avalokan.data.story.FirestoreStoryRepository
@@ -38,6 +40,8 @@ import com.example.avalokan.data.story.StoryDao
 import com.example.avalokan.data.user.FirestoreUserRepository
 import com.example.avalokan.data.user.UserRepository
 import com.example.avalokan.domain.repository.EventRepository
+import com.example.avalokan.domain.repository.LocationProvider
+import com.example.avalokan.domain.repository.LocationRepository
 import com.example.avalokan.domain.repository.PlaceRepository
 import com.example.avalokan.domain.repository.StoryRepository
 import com.google.firebase.firestore.FirebaseFirestore
@@ -47,7 +51,15 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+/** Marks a dispatcher for CPU work that must stay off the main thread. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ComputationDispatcher
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -56,6 +68,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+
+    @Provides
+    @ComputationDispatcher
+    fun provideComputationDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
     @Provides
     @Singleton
@@ -100,6 +116,12 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindStoryRepository(impl: FirestoreStoryRepository): StoryRepository
+
+    @Binds
+    abstract fun bindLocationProvider(impl: FusedLocationProvider): LocationProvider
+
+    @Binds
+    abstract fun bindLocationRepository(impl: DefaultLocationRepository): LocationRepository
 }
 
 @Module

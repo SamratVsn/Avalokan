@@ -25,6 +25,7 @@ Avalokan puts that experience in one place: browse heritage sites, read editoria
 ## Features
 
 - **Explore heritage places** — browse historical, cultural, and spiritual sites with descriptions and practical details shown only when they have a recorded source.
+- **Nearby Heritage** — see heritage places around you sorted nearest first, with category and radius filters. Distances use the Haversine great-circle formula and are calculated on-device from cached place coordinates; your location is never uploaded or saved. Location access is foreground-only and requested after an in-app explanation, with separate handling for denial, permanent denial, disabled location services, unavailable fixes, and retry.
 - **Search and filter** — find places by name and narrow the list by category.
 - **Read stories** — a featured Story of the Day and full editorial story screens.
 - **Find events** — a featured festival, an upcoming events list, and a Book Now action that opens the organizer's link when one is available.
@@ -44,6 +45,7 @@ Avalokan puts that experience in one place: browse heritage sites, read editoria
 | Architecture | MVVM, repository interfaces, Hilt dependency injection |
 | Local storage | Room, DataStore |
 | Backend | Firebase Authentication, Cloud Firestore, Firebase Analytics |
+| Location | Google Play Services Fused Location Provider, on-device Haversine distance |
 | Sign-in | Credential Manager and Google Identity |
 | Images | Coil |
 | Testing | JUnit, Turbine, coroutines-test, AndroidX Test, Compose UI Test |
@@ -55,6 +57,12 @@ Avalokan supports Android 7.0 (API 24) and above.
 The app is split into three layers: `ui/` for Compose screens and ViewModels, `domain/` for the models and repository interfaces the UI depends on, and `data/` for Firebase and Room implementations. ViewModels never see Room entities or Firestore documents.
 
 Content is read from Cloud Firestore and cached in Room. The UI observes Room, so screens stay responsive and readable offline; Firestore updates are written into the cache in the background. Hilt wires the layers together, and local preferences such as theme and saved IDs live in DataStore.
+
+### Nearby Heritage and location privacy
+
+Nearby distances are computed entirely on the device. `GetNearbyHeritageUseCase` validates coordinates, measures each place with the Haversine formula, and sorts nearest first; `NearbyHeritageViewModel` combines one fresh location fix with Room's cached place list. No external places API is used, no coordinates are sent to Firebase, and the fix itself is never persisted.
+
+The manifest declares only `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` (no background location). The app explains why it needs location before showing the system prompt, accepts either approximate or precise permission, makes one-shot requests with a timeout, and offers distinct recovery paths: retry after a denial, open app settings after permanent denial, open device location settings when services are off, or browse all places without location. Because place coordinates are stored in Room, nearby results still work offline after the place catalogue has synced.
 
 ## Getting started
 
@@ -93,7 +101,7 @@ cd Avalokan
 
 Avalokan is a **working beta**. Browsing, search, stories, events, saving, profiles, and authentication work end to end. It is not production-ready and is not published on Google Play.
 
-Some parts are intentionally simple for now: the Book Now action opens the organizer's link when one is available rather than processing a booking in the app, notifications and the place gallery are placeholders, saved content and avatars stay on the device, and there is no cross-device sync for collections.
+Some parts are intentionally simple for now: the Book Now action opens the organizer's link when one is available rather than processing a booking in the app, notifications and the place gallery are placeholders, saved content and avatars stay on the device, and there is no cross-device sync for collections. Nearby Heritage lists only places that have valid latitude/longitude in the synced catalogue; places without coordinates are omitted rather than guessed, and distance is straight-line great-circle distance rather than travel distance.
 
 ## Contributing
 

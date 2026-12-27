@@ -43,6 +43,7 @@ import com.example.avalokan.ui.detail.StoryDetailScreen
 import com.example.avalokan.ui.discover.DiscoverScreen
 import com.example.avalokan.ui.events.EventScreen
 import com.example.avalokan.ui.home.AvalokanHome
+import com.example.avalokan.ui.nearby.NearbyHeritageScreen
 import com.example.avalokan.ui.auth.LoginScreen
 import com.example.avalokan.ui.navigation.NavDestination.CategoryPlaces
 import com.example.avalokan.ui.navigation.NavDestination.Discover
@@ -51,6 +52,7 @@ import com.example.avalokan.ui.navigation.NavDestination.EventDetail
 import com.example.avalokan.ui.navigation.NavDestination.Home
 import com.example.avalokan.ui.navigation.NavDestination.Events
 import com.example.avalokan.ui.navigation.NavDestination.Login
+import com.example.avalokan.ui.navigation.NavDestination.NearbyHeritage
 import com.example.avalokan.ui.navigation.NavDestination.PlaceDetail
 import com.example.avalokan.ui.navigation.NavDestination.Profile
 import com.example.avalokan.ui.navigation.NavDestination.SavedPlaces
@@ -95,7 +97,16 @@ fun AvalokanNavHost(
                 onViewAllCategoryClick = { category ->
                     navController.navigate(CategoryPlaces.createRoute(category))
                 },
-                onViewAllPlacesClick = { navController.navigateTab(Discover.route) }
+                onViewAllPlacesClick = { navController.navigateTab(Discover.route) },
+                onViewAllNearbyClick = { navController.navigate(NearbyHeritage.route) }
+            )
+        }
+
+        composable(route = NearbyHeritage.route) {
+            NearbyHeritageScreen(
+                onBackClick = { navController.navigateUp() },
+                onPlaceClick = { id -> navController.navigate(PlaceDetail.createRoute(id)) },
+                onBrowseAllClick = { navController.navigateTab(Discover.route) }
             )
         }
 

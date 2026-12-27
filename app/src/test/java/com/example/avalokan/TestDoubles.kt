@@ -25,12 +25,16 @@ import com.example.avalokan.data.local.AvatarStore
 import com.example.avalokan.data.local.PreferencesStore
 import com.example.avalokan.data.user.UserProfile
 import com.example.avalokan.data.user.UserRepository
+import com.example.avalokan.domain.location.GeoPoint
+import com.example.avalokan.domain.location.LocationResult
 import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
 import com.example.avalokan.domain.repository.EventRepository
+import com.example.avalokan.domain.repository.LocationRepository
 import com.example.avalokan.domain.repository.PlaceRepository
 import com.example.avalokan.domain.repository.StoryRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -123,6 +127,23 @@ internal class FakeStoryRepository(
 
     override suspend fun clearCache() = Unit
     override suspend fun refresh() = Unit
+}
+
+internal class FakeLocationRepository(
+    var enabled: Boolean = true,
+    var result: LocationResult = LocationResult.Success(GeoPoint(27.6727, 85.3250)),
+    var gate: CompletableDeferred<Unit>? = null,
+) : LocationRepository {
+    var calls: Int = 0
+        private set
+
+    override fun isLocationEnabled(): Boolean = enabled
+
+    override suspend fun getCurrentLocation(): LocationResult {
+        calls++
+        gate?.await()
+        return result
+    }
 }
 
 internal class FakePreferencesStore : PreferencesStore {

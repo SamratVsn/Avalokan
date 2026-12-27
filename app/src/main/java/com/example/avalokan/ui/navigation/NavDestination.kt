@@ -64,6 +64,12 @@ sealed interface NavDestination {
         override val titleRes = R.string.savedPlaces
     }
 
+    /** All heritage places sorted by distance from the user. */
+    data object NearbyHeritage : NavDestination {
+        override val route = "nearby_heritage"
+        override val titleRes = R.string.nearby_heritage_title
+    }
+
     data object EventDetail : NavDestination {
         const val ARG = "eventId"
         override val route = "event_detail/{eventId}"

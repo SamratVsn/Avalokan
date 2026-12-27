@@ -79,8 +79,13 @@ import com.example.avalokan.ui.common.placeCategoryTitle
 import com.example.avalokan.ui.components.CircleIconButton
 import com.example.avalokan.ui.components.HeritageImage
 import com.example.avalokan.ui.components.HomeLoadingState
+import com.example.avalokan.ui.components.SectionHeader
 import com.example.avalokan.ui.components.SkeletonBlock
 import com.example.avalokan.ui.components.StateMessage
+import com.example.avalokan.ui.location.rememberLocationUiActions
+import com.example.avalokan.ui.nearby.NearbyHeritageSection
+import com.example.avalokan.ui.nearby.NearbyHeritageUiState
+import com.example.avalokan.ui.nearby.NearbyHeritageViewModel
 import com.example.avalokan.ui.theme.AvalokanTheme
 import com.example.avalokan.ui.theme.BadgeShape
 import com.example.avalokan.ui.theme.EditorialLargeCardShape
@@ -99,12 +104,19 @@ fun AvalokanHome(
     onExploreEventsClick: () -> Unit = {},
     onViewAllCategoryClick: (String) -> Unit = {},
     onViewAllPlacesClick: () -> Unit = {},
-    viewModel: HomeScreenViewModel = hiltViewModel()
+    onViewAllNearbyClick: () -> Unit = {},
+    viewModel: HomeScreenViewModel = hiltViewModel(),
+    nearbyViewModel: NearbyHeritageViewModel = hiltViewModel()
 ) {
     val placesState by viewModel.placesState.collectAsState()
     val heroStoryState by viewModel.heroStoryState.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val nearbyState by nearbyViewModel.uiState.collectAsState()
+    val locationActions = rememberLocationUiActions(
+        onPermissionChecked = nearbyViewModel::onPermissionChecked,
+        onPermissionRequestResult = nearbyViewModel::onPermissionRequestResult
+    )
 
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -120,7 +132,13 @@ fun AvalokanHome(
             onExploreEventsClick = onExploreEventsClick,
             onViewAllCategoryClick = onViewAllCategoryClick,
             onViewAllPlacesClick = onViewAllPlacesClick,
-            onRetry = viewModel::retry
+            onRetry = viewModel::retry,
+            nearbyState = nearbyState,
+            onViewAllNearbyClick = onViewAllNearbyClick,
+            onNearbyEnableLocation = locationActions.requestPermission,
+            onNearbyOpenAppSettings = locationActions.openAppSettings,
+            onNearbyOpenLocationSettings = locationActions.openLocationSettings,
+            onNearbyRetry = nearbyViewModel::refreshLocation
         )
     }
 }
@@ -136,6 +154,12 @@ private fun HomeContent(
     onViewAllCategoryClick: (String) -> Unit,
     onViewAllPlacesClick: () -> Unit,
     onRetry: () -> Unit,
+    nearbyState: NearbyHeritageUiState = NearbyHeritageUiState.PermissionNotRequested,
+    onViewAllNearbyClick: () -> Unit = {},
+    onNearbyEnableLocation: () -> Unit = {},
+    onNearbyOpenAppSettings: () -> Unit = {},
+    onNearbyOpenLocationSettings: () -> Unit = {},
+    onNearbyRetry: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val places = placesState.dataOrNull.orEmpty()
@@ -182,6 +206,15 @@ private fun HomeContent(
                     categories = categories,
                     onCategoryClick = onViewAllCategoryClick,
                     onBrowseAllClick = onViewAllPlacesClick
+                )
+                NearbyHeritageSection(
+                    state = nearbyState,
+                    onPlaceClick = onPlaceClick,
+                    onViewAllClick = onViewAllNearbyClick,
+                    onEnableLocation = onNearbyEnableLocation,
+                    onOpenAppSettings = onNearbyOpenAppSettings,
+                    onOpenLocationSettings = onNearbyOpenLocationSettings,
+                    onRetry = onNearbyRetry
                 )
                 HistoricalGems(
                     places = placesState.data,
@@ -392,32 +425,6 @@ private fun StoryCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SectionHeader(
-    title: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = actionLabel,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clickable(onClick = onAction)
-        )
     }
 }
 

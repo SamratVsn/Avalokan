@@ -57,7 +57,7 @@ Versions are the resolved versions at the time of writing.
 | Firebase Firestore | 26.6.0 | Android Software Development Kit License; Firebase Terms of Service |
 | Firebase Auth | 24.2.0 | Android Software Development Kit License; Firebase Terms of Service |
 | Google Identity / Google ID (`com.google.android.libraries.identity.googleid`) | 1.1.1 | Android Software Development Kit License |
-| Google Play services (`play-services-auth`, `-auth-base`, `-base`, `-basement`, `-fido`, `-tasks`, transitive) | 18.x–21.x | Android Software Development Kit License; Google APIs Terms of Service |
+| Google Play services (`play-services-auth`, `-auth-base`, `-base`, `-basement`, `-fido`, `-location`, `-tasks`, transitive) | 18.x-21.x | Android Software Development Kit License; Google APIs Terms of Service |
 | AndroidX Credentials and Credentials Play Services Auth | 1.3.0 | Apache-2.0 (AndroidX wrapper); bundled Play services components remain proprietary |
 | Google Play Core Common / Play Integrity (transitive) | 2.0.3 / 1.3.0 | Play Core Software Development Kit Terms of Service; Play Integrity API Terms of Service |
 | Google reCAPTCHA for Android (transitive, via Firebase) | 18.6.1 | Android Software Development Kit License |

@@ -294,6 +294,39 @@
     <string name="story_source">Source</string>
     <string name="story_last_verified">Last verified: %1$s</string>
 
+    <!-- Nearby heritage & location -->
+    <string name="nearby_heritage_title">Nearby Heritage</string>
+    <string name="nearby_heritage_subtitle">Discover heritage places around you.</string>
+    <string name="nearby_enable_location">Allow location</string>
+    <string name="nearby_refresh_location">Refresh location</string>
+    <string name="nearby_open_settings">Open settings</string>
+    <string name="nearby_location_settings">Location settings</string>
+    <string name="nearby_try_again">Try again</string>
+    <string name="nearby_show_all">Show all nearby places</string>
+    <string name="distance_meters_away">%1$d m away</string>
+    <string name="distance_km_away">%1$s km away</string>
+    <string name="distance_unknown">Distance unavailable</string>
+    <string name="location_rationale_title">Find heritage around you</string>
+    <string name="location_rationale_message">Avalokan uses your location on this device only to calculate how far heritage places are from you. Your location is never uploaded to Firebase or saved.</string>
+    <string name="location_loading_message">Finding your location…</string>
+    <string name="location_denied_title">Location access needed</string>
+    <string name="location_denied_message">Allow location access so Avalokan can sort heritage places by distance from you. You can keep browsing without it.</string>
+    <string name="location_permanently_denied_title">Location access is blocked</string>
+    <string name="location_permanently_denied_message">Location permission is turned off for Avalokan. Open the app settings and allow location to see nearby heritage places.</string>
+    <string name="location_services_disabled_title">Location services are off</string>
+    <string name="location_services_disabled_message">Turn on your device’s location services so Avalokan can find heritage places near you.</string>
+    <string name="location_unavailable_title">We couldn’t find your location</string>
+    <string name="location_unavailable_message">Try moving near a window or turning on GPS, then try again.</string>
+    <string name="nearby_no_places_title">No nearby heritage places</string>
+    <string name="nearby_no_places_message">Published places with coordinates will appear here sorted by distance. You can still browse all places.</string>
+    <string name="nearby_no_matches_title">No places match these filters</string>
+    <string name="nearby_no_matches_message">Try a wider radius or another category to see more heritage places near you.</string>
+    <string name="nearby_error_title">Something went wrong</string>
+    <string name="nearby_error_message">We couldn’t work out nearby places just now. Please try again.</string>
+    <string name="nearby_filter_all">All</string>
+    <string name="nearby_radius_any">Any distance</string>
+    <string name="nearby_radius_km">%1$d km</string>
+
     <!-- Licensing and attribution -->
     <string name="open_source_licences">Open-source licences</string>
     <string name="licence_copyright">Copyright (C) 2026 Samrat Parajuli</string>
