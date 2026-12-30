@@ -90,18 +90,10 @@ import com.example.avalokan.BuildConfig
 import com.example.avalokan.R
 import com.example.avalokan.data.local.PreferencesStore
 import com.example.avalokan.ui.common.openUrlInBrowser
-import com.example.avalokan.ui.theme.AvalokanTheme
-import com.example.avalokan.ui.theme.DangerBg
-import com.example.avalokan.ui.theme.DangerRed
-import com.example.avalokan.ui.theme.NeutralBg
-import com.example.avalokan.ui.theme.PrimaryGreen
 import com.example.avalokan.ui.components.CircleIconButton
-import com.example.avalokan.ui.theme.SageSoft
-import com.example.avalokan.ui.theme.SandContainer
+import com.example.avalokan.ui.theme.AvalokanTheme
 import com.example.avalokan.ui.theme.Spacing
 import com.example.avalokan.ui.theme.StandardCardShape
-import com.example.avalokan.ui.theme.Terracotta
-import com.example.avalokan.ui.theme.TextSecondary
 
 private const val SOURCE_CODE_URL = "https://github.com/SamratVsn/Avalokan"
 private const val LICENCE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
@@ -225,6 +217,7 @@ private fun SettingsContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AccountSetting(
+                isLoggedIn = uiState.isLoggedIn,
                 notificationsChecked = uiState.notificationsEnabled && notificationsGranted,
                 onNotificationsChange = onNotificationsChange,
                 onEditProfileClick = onEditProfileClick,
@@ -250,20 +243,20 @@ private fun SettingsContent(
             if (uiState.isLoggedIn) {
                 SettingCard(
                     icon = Icons.AutoMirrored.Filled.Logout,
-                    iconBg = DangerBg,
-                    iconTint = DangerRed,
+                    iconBg = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
                     settingName = stringResource(R.string.logOut),
-                    nameColor = DangerRed,
+                    nameColor = MaterialTheme.colorScheme.error,
                     onClick = { showLogoutDialog = true },
                     modifier = Modifier.padding(horizontal = Spacing.sidePadding)
                 )
             } else {
                 SettingCard(
                     icon = Icons.AutoMirrored.Filled.Login,
-                    iconBg = SageSoft,
-                    iconTint = PrimaryGreen,
+                    iconBg = MaterialTheme.colorScheme.primaryContainer,
+                    iconTint = MaterialTheme.colorScheme.primary,
                     settingName = stringResource(R.string.logIn),
-                    nameColor = PrimaryGreen,
+                    nameColor = MaterialTheme.colorScheme.primary,
                     onClick = onLoginClick,
                     modifier = Modifier.padding(horizontal = Spacing.sidePadding)
                 )
@@ -273,13 +266,13 @@ private fun SettingsContent(
         Text(
             text = "Crafted with ❤ for Nepal's Heritage",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Text(
             text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         if (showClearDialog) {
@@ -352,8 +345,8 @@ private fun StorageSection(
             Column {
                 SettingRow(
                     icon = Icons.Default.Delete,
-                    iconBg = DangerBg,
-                    iconTint = DangerRed,
+                    iconBg = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
                     name = "Clear cached data",
                     onClick = onClearCache
                 )
@@ -363,8 +356,8 @@ private fun StorageSection(
                 )
                 SettingRow(
                     icon = Icons.Default.Refresh,
-                    iconBg = DangerBg,
-                    iconTint = DangerRed,
+                    iconBg = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
                     name = "Reset all settings",
                     onClick = onResetSettings
                 )
@@ -375,6 +368,7 @@ private fun StorageSection(
 
 @Composable
 private fun AccountSetting(
+    isLoggedIn: Boolean,
     notificationsChecked: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
     onEditProfileClick: () -> Unit,
@@ -392,28 +386,30 @@ private fun AccountSetting(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column {
-                SettingRow(
-                    icon = Icons.Default.Person,
-                    iconBg = SageSoft,
-                    iconTint = PrimaryGreen,
-                    name = stringResource(R.string.editProfile),
-                    onClick = onEditProfileClick
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                )
-                SettingRow(
-                    icon = Icons.Default.Shield,
-                    iconBg = SageSoft,
-                    iconTint = PrimaryGreen,
-                    name = stringResource(R.string.security),
-                    onClick = onSecurityClick
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
-                )
+                if (isLoggedIn) {
+                    SettingRow(
+                        icon = Icons.Default.Person,
+                        iconBg = MaterialTheme.colorScheme.primaryContainer,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        name = stringResource(R.string.editProfile),
+                        onClick = onEditProfileClick
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                    SettingRow(
+                        icon = Icons.Default.Shield,
+                        iconBg = MaterialTheme.colorScheme.primaryContainer,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        name = stringResource(R.string.security),
+                        onClick = onSecurityClick
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -422,13 +418,16 @@ private fun AccountSetting(
                 ) {
                     Box(
                         modifier = Modifier.size(32.dp)
-                            .background(color = SageSoft, shape = RoundedCornerShape(8.dp)),
+                            .background(
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = RoundedCornerShape(8.dp)
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Default.Notifications,
                             contentDescription = null,
-                            tint = PrimaryGreen,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -478,13 +477,16 @@ private fun AppearanceSection(
             ) {
                 Box(
                     modifier = Modifier.size(32.dp)
-                        .background(color = SageSoft, shape = RoundedCornerShape(8.dp)),
+                        .background(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(8.dp)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.Palette,
                         contentDescription = null,
-                        tint = PrimaryGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -502,7 +504,7 @@ private fun AppearanceSection(
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )
             }
         }
@@ -529,8 +531,8 @@ private fun SuppNFeed(
             Column {
                 SettingRow(
                     icon = Icons.Default.Lightbulb,
-                    iconBg = SandContainer,
-                    iconTint = Terracotta,
+                    iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                     name = stringResource(R.string.sendSugRep),
                     onClick = onSendSuggestions
                 )
@@ -540,8 +542,8 @@ private fun SuppNFeed(
                 )
                 SettingRow(
                     icon = Icons.Default.Info,
-                    iconBg = NeutralBg,
-                    iconTint = TextSecondary,
+                    iconBg = MaterialTheme.colorScheme.surfaceVariant,
+                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     name = stringResource(R.string.appVersion),
                     trailing = BuildConfig.VERSION_NAME,
                     onClick = onAboutClick
@@ -552,8 +554,8 @@ private fun SuppNFeed(
                 )
                 SettingRow(
                     icon = Icons.Default.Code,
-                    iconBg = NeutralBg,
-                    iconTint = TextSecondary,
+                    iconBg = MaterialTheme.colorScheme.surfaceVariant,
+                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     name = stringResource(R.string.open_source_licences),
                     onClick = onLicencesClick
                 )
@@ -567,9 +569,9 @@ private fun SettingCard(
     icon: ImageVector,
     settingName: String,
     modifier: Modifier = Modifier,
-    iconBg: Color = DangerBg,
-    iconTint: Color = DangerRed,
-    nameColor: Color = DangerRed,
+    iconBg: Color = MaterialTheme.colorScheme.errorContainer,
+    iconTint: Color = MaterialTheme.colorScheme.error,
+    nameColor: Color = MaterialTheme.colorScheme.error,
     onClick: () -> Unit = {}
 ) {
     Card(
@@ -600,7 +602,7 @@ private fun SettingCard(
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
         }
     }
@@ -645,7 +647,7 @@ private fun SettingRow(
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
     }
 }
@@ -741,7 +743,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 private fun SettingsPreview() {
     AvalokanTheme {
         SettingsContent(
-            uiState = SettingsUiState(),
+            uiState = SettingsUiState(isLoggedIn = true),
             notificationsGranted = true,
             onNotificationsChange = {},
             onThemeCycle = {},

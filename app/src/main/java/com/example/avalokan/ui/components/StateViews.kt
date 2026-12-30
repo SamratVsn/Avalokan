@@ -49,10 +49,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.avalokan.ui.theme.DangerBg
-import com.example.avalokan.ui.theme.DangerRed
-import com.example.avalokan.ui.theme.PrimaryGreen
-import com.example.avalokan.ui.theme.SageSoft
 import com.example.avalokan.ui.theme.Spacing
 
 /**
@@ -68,8 +64,8 @@ fun StateMessage(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    iconTint: Color = PrimaryGreen,
-    iconBackground: Color = SageSoft,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    iconBackground: Color = MaterialTheme.colorScheme.primaryContainer,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     secondaryActionLabel: String? = null,
@@ -166,8 +162,8 @@ fun ErrorState(
         title = title,
         message = message,
         modifier = modifier,
-        iconTint = DangerRed,
-        iconBackground = DangerBg,
+        iconTint = MaterialTheme.colorScheme.error,
+        iconBackground = MaterialTheme.colorScheme.errorContainer,
         actionLabel = if (onRetry != null) onRetryLabel else null,
         onAction = onRetry
     )

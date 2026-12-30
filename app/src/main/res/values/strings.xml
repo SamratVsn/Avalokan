@@ -17,18 +17,11 @@
     <string name="readStory">Read Story</string>
     <string name="historicalGems">Historical Gems</string>
     <string name="viewAll">View All</string>
-    <string name="localED">Local Events Discovery</string>
-    <string name="joinEventDesc">Join festivals, workshops, tours and local events happening around you.</string>
     <string name="exploreEB">Explore Events</string>
     <string name="search">Search places, temples, events…</string>
-    <string name="localEvents">Locality Events</string>
-    <string name="discoverEventsDesc">Discover and join events happening around you.</string>
-    <string name="myHeritageColl">My Place Collection</string>
     <string name="savedPlaces">Saved Places</string>
     <string name="manage">See all</string>
     <string name="favoriteEvents">Favorite Events</string>
-    <string name="favoriteEventsEmpty">No favorite events yet — tap the heart on any event.</string>
-    <string name="privacy">Privacy and Security</string>
     <string name="account">Account</string>
     <string name="editProfile">Edit Profile</string>
     <string name="security">Security</string>
@@ -106,6 +99,9 @@
     <string name="no_results_message">We couldn’t find a place matching that. Check the spelling, try a broader term, or start from one of these.</string>
     <string name="nothing_in_category_title">Nothing in %1$s yet</string>
     <string name="nothing_in_category_message">No places are tagged %1$s right now. Try another category to keep exploring.</string>
+    <string name="discover_all_regions">All regions</string>
+    <string name="nothing_in_region_title">Nothing in %1$s yet</string>
+    <string name="nothing_in_region_message">No places match this area and filter right now. Try another region or category to keep exploring.</string>
 
     <string name="load_places_error_title">We couldn’t load places</string>
     <string name="load_places_error_message">Your connection may be off. Reconnect and try again to explore heritage sites across Nepal.</string>
@@ -131,6 +127,7 @@
     <string name="saved_places_empty_hint">Tap the bookmark on any heritage site to keep it here.</string>
     <string name="favorite_events_empty_title">No favorite events yet</string>
     <string name="favorite_events_empty_hint">Tap the heart on any event to keep it here.</string>
+    <string name="saved_stories">Saved Stories</string>
     <string name="visitedPlaces">Visited Places</string>
     <string name="visited_places_empty">No visited places yet</string>
     <string name="visited_places_empty_hint">Open any place and tap “Mark as visited” to build your history.</string>
@@ -140,17 +137,12 @@
     <string name="profile_photo">Profile photo</string>
 
     <!-- Missing content notices -->
-    <string name="not_available">Not available</string>
     <string name="untitled">Untitled</string>
     <string name="no_description">No description available.</string>
     <string name="no_location">Location not available</string>
     <string name="no_date">Date not available</string>
-    <string name="no_fee">Fee not available</string>
-    <string name="no_rating">No rating yet</string>
     <string name="place_info_source">Source: %1$s</string>
     <string name="place_info_last_verified">Last verified: %1$s</string>
-    <string name="no_author">Author not available</string>
-    <string name="no_read_time">Read time not available</string>
     <string name="no_bio">No bio added yet.</string>
     <string name="profile_stat_visited">VISITED</string>
     <string name="profile_stat_saved">SAVED</string>
@@ -162,8 +154,13 @@
     <string name="no_story_content">No story content available.</string>
     <string name="no_story_title">No story available yet</string>
     <string name="no_story_summary">Check back soon for a featured heritage story.</string>
-    <string name="go_to_booking_page">Go to booking page</string>
-    <string name="booking_unavailable">Booking page not available</string>
+    <string name="event_link_unavailable">Event link not available</string>
+    <string name="share_event">Share event</string>
+    <string name="event_date">Date</string>
+    <string name="event_location">Location</string>
+    <string name="event_type">Type</string>
+    <string name="event_save_favorite">Save to favorites</string>
+    <string name="event_remove_favorite">Remove from favorites</string>
 
     <!-- Place detail -->
     <string name="place_why_it_matters">Why it matters</string>
@@ -293,6 +290,7 @@
     <string name="story_curated_by">Curated by %1$s</string>
     <string name="story_source">Source</string>
     <string name="story_last_verified">Last verified: %1$s</string>
+    <string name="story_linked_places">Places in this story</string>
 
     <!-- Nearby heritage & location -->
     <string name="nearby_heritage_title">Nearby Heritage</string>

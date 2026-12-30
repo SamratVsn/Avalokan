@@ -86,6 +86,13 @@ data class Event(
     val isFeaturedEligible: Boolean
         get() = featured && primaryKind.isFestivalLike
 
+    /**
+     * Technology/innovation events are outside Avalokan's heritage scope and
+     * are hidden from listings and detail lookups.
+     */
+    val isHeritageRelevant: Boolean
+        get() = primaryKind != EventKind.TECHNOLOGY_INNOVATION
+
     val hasValidJoinLink: Boolean
         get() = joinLink.trim().startsWith("http://", ignoreCase = true) ||
             joinLink.trim().startsWith("https://", ignoreCase = true)

@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -82,6 +83,7 @@ import com.example.avalokan.ui.common.dismissKeyboardOnTap
 import com.example.avalokan.ui.common.rememberKeyboardDismisser
 import com.example.avalokan.ui.components.DiscoverLoadingState
 import com.example.avalokan.ui.components.PlaceComparisonCard
+import com.example.avalokan.ui.components.PlaceSearchRow
 import com.example.avalokan.ui.components.PlaceSortControl
 import com.example.avalokan.ui.components.StateMessage
 import com.example.avalokan.ui.common.heritageFilterHelpRes
@@ -100,12 +102,14 @@ fun DiscoverScreen(
 ) {
     val query by viewModel.query.collectAsState()
     val selectedChip by viewModel.selectedCategory.collectAsState()
+    val selectedRegion by viewModel.selectedRegion.collectAsState()
     val sort by viewModel.sort.collectAsState()
     val sites by viewModel.sites.collectAsState()
     val contentState by viewModel.contentState.collectAsState()
     val savedIds by viewModel.savedIds.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val availableCategories by viewModel.availableCategories.collectAsState()
+    val availableRegions by viewModel.availableRegions.collectAsState()
     val recommended by viewModel.recommended.collectAsState()
 
     // Back closes the IME before it leaves Discover, and a hidden IME drops focus.
@@ -151,6 +155,12 @@ fun DiscoverScreen(
             onDismissKeyboard = dismissKeyboard,
             onRetry = viewModel::retry,
             availableCategories = availableCategories,
+            availableRegions = availableRegions,
+            selectedRegion = selectedRegion,
+            onRegionSelect = { region ->
+                dismissKeyboard()
+                viewModel.onRegionSelect(region)
+            },
             recommended = recommended,
             onClearQuery = {
                 dismissKeyboard()
@@ -183,6 +193,9 @@ private fun DiscoverContent(
     onDismissKeyboard: () -> Unit,
     onRetry: () -> Unit,
     availableCategories: List<String>,
+    availableRegions: List<String>,
+    selectedRegion: String,
+    onRegionSelect: (String) -> Unit,
     recommended: List<Place>,
     onClearQuery: () -> Unit,
     onSuggestionSelect: (String) -> Unit,
@@ -229,6 +242,9 @@ private fun DiscoverContent(
             onPlaceClick = onPlaceClick,
             onRetry = onRetry,
             availableCategories = availableCategories,
+            availableRegions = availableRegions,
+            selectedRegion = selectedRegion,
+            onRegionSelect = onRegionSelect,
             recommended = recommended,
             onClearQuery = onClearQuery,
             onSuggestionSelect = onSuggestionSelect,
@@ -312,6 +328,9 @@ private fun Suggestions(
     onPlaceClick: (String) -> Unit,
     onRetry: () -> Unit,
     availableCategories: List<String>,
+    availableRegions: List<String>,
+    selectedRegion: String,
+    onRegionSelect: (String) -> Unit,
     recommended: List<Place>,
     onClearQuery: () -> Unit,
     onSuggestionSelect: (String) -> Unit,
@@ -320,6 +339,7 @@ private fun Suggestions(
 ){
     val activeFilter = filters.getOrNull(selected) ?: filters.firstOrNull() ?: "All"
     val activeFilterLabel = heritageFilterLabel(activeFilter)
+    val activeRegion = selectedRegion.takeIf { it in availableRegions }.orEmpty()
     val suggestionCategories = availableCategories
         .filter { it != "All" && it != activeFilter }
         .take(4)
@@ -360,6 +380,13 @@ private fun Suggestions(
                     )
                 )
             }
+        }
+        if (availableRegions.isNotEmpty()) {
+            RegionChips(
+                regions = availableRegions,
+                selectedRegion = activeRegion,
+                onRegionSelect = onRegionSelect
+            )
         }
         val helpRes = heritageFilterHelpRes(activeFilter)
         if (helpRes != null) {
@@ -408,12 +435,21 @@ private fun Suggestions(
                 ) {
                     ResultCount(count = sites.size, query = query)
                     sites.forEach { site ->
-                        PlaceComparisonCard(
-                            place = site,
-                            isSaved = savedIds.contains(site.id),
-                            onSaveClick = { onToggleSave(site.id) },
-                            onClick = { onPlaceClick(site.id) }
-                        )
+                        if (query.isNotBlank()) {
+                            PlaceSearchRow(
+                                place = site,
+                                isSaved = savedIds.contains(site.id),
+                                onSaveClick = { onToggleSave(site.id) },
+                                onClick = { onPlaceClick(site.id) }
+                            )
+                        } else {
+                            PlaceComparisonCard(
+                                place = site,
+                                isSaved = savedIds.contains(site.id),
+                                onSaveClick = { onToggleSave(site.id) },
+                                onClick = { onPlaceClick(site.id) }
+                            )
+                        }
                     }
                 }
 
@@ -442,19 +478,99 @@ private fun Suggestions(
                     }
                 }
 
-                // Places loaded fine; this filter simply has none.
+                // Places loaded fine; these filters simply have none.
                 else -> StateMessage(
                     icon = Icons.Default.ExploreOff,
-                    title = stringResource(R.string.nothing_in_category_title, activeFilterLabel),
-                    message = stringResource(R.string.nothing_in_category_message, activeFilterLabel),
+                    title = if (activeRegion.isNotBlank()) {
+                        stringResource(R.string.nothing_in_region_title, activeRegion)
+                    } else {
+                        stringResource(R.string.nothing_in_category_title, activeFilterLabel)
+                    },
+                    message = if (activeRegion.isNotBlank()) {
+                        stringResource(R.string.nothing_in_region_message)
+                    } else {
+                        stringResource(R.string.nothing_in_category_message, activeFilterLabel)
+                    },
                     actionLabel = stringResource(R.string.show_all_places),
-                    onAction = { onSelect(0) },
+                    onAction = {
+                        onSelect(0)
+                        onRegionSelect("")
+                    },
                     suggestions = suggestionCategories,
                     suggestionsLabel = stringResource(R.string.try_these),
                     suggestionLabels = suggestionLabels,
                     onSuggestionClick = onSuggestionSelect
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun RegionChips(
+    regions: List<String>,
+    selectedRegion: String,
+    onRegionSelect: (String) -> Unit
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item {
+            val allSelected = selectedRegion.isBlank()
+            FilterChip(
+                selected = allSelected,
+                onClick = { onRegionSelect("") },
+                label = {
+                    Text(
+                        text = stringResource(R.string.discover_all_regions),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (allSelected) FontWeight.Bold else FontWeight.Medium
+                    )
+                },
+                shape = BadgeShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = allSelected,
+                    borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                    selectedBorderColor = Color.Transparent,
+                    borderWidth = 1.dp
+                )
+            )
+        }
+        items(regions) { region ->
+            val isSelected = region == selectedRegion
+            FilterChip(
+                selected = isSelected,
+                onClick = { onRegionSelect(region) },
+                label = {
+                    Text(
+                        text = region,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                    )
+                },
+                shape = BadgeShape,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = Color.Transparent,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = isSelected,
+                    borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                    selectedBorderColor = Color.Transparent,
+                    borderWidth = 1.dp
+                )
+            )
         }
     }
 }
@@ -550,6 +666,9 @@ private fun DiscoverPreview(){
             onDismissKeyboard = {},
             onRetry = {},
             availableCategories = listOf("All", "PAGODA_NEWA", "STUPA_MONASTERY"),
+            availableRegions = listOf("Bagmati", "Lumbini"),
+            selectedRegion = "",
+            onRegionSelect = {},
             recommended = emptyList(),
             onClearQuery = {},
             onSuggestionSelect = {},

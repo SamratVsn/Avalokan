@@ -441,4 +441,63 @@ class DiscoverViewModelTest {
         val restored = DiscoverViewModel(FakePlaceRepository(), FakePreferencesStore(), handle)
         assertEquals(PlaceSort.UNESCO, restored.sort.value)
     }
+
+    @Test
+    fun `region filter narrows sites and combines with typology and search`() = runTest {
+        val places = listOf(
+            TestPlaces[0].copy(province = "Bagmati", district = "Kathmandu"),
+            TestPlaces[1].copy(province = "Lumbini", district = "Rupandehi")
+        )
+        val vm = DiscoverViewModel(FakePlaceRepository(places), FakePreferencesStore())
+        backgroundScope.launch { vm.sites.collect {} }
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("kathmandu-durbar", "lumbini-garden"),
+            vm.sites.value.map { it.id }
+        )
+
+        vm.onRegionSelect("Bagmati")
+        advanceUntilIdle()
+        assertEquals(listOf("kathmandu-durbar"), vm.sites.value.map { it.id })
+
+        vm.onCategorySelect(DiscoverCategories.indexOf("STUPA_MONASTERY"))
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), vm.sites.value.map { it.id })
+
+        vm.onRegionSelect("")
+        advanceUntilIdle()
+        assertEquals(listOf("lumbini-garden"), vm.sites.value.map { it.id })
+
+        vm.onRegionSelect("Bagmati")
+        vm.onQueryChange("lumbini")
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), vm.sites.value.map { it.id })
+    }
+
+    @Test
+    fun `available regions derive from province or fallback locality`() = runTest {
+        val places = listOf(
+            TestPlaces[0].copy(province = "Bagmati"),
+            TestPlaces[1].copy(district = "Rupandehi"),
+            Place(id = "legacy", name = "Legacy", description = "", locality = "Mustang")
+        )
+        val vm = DiscoverViewModel(FakePlaceRepository(places), FakePreferencesStore())
+
+        vm.availableRegions.test {
+            skipItems(1)
+            assertEquals(listOf("Bagmati", "Mustang", "Rupandehi"), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `suggestion select resets region so suggested category is reachable`() = runTest {
+        val vm = DiscoverViewModel(FakePlaceRepository(), FakePreferencesStore())
+        vm.onRegionSelect("Bagmati")
+        vm.onSuggestionSelect("PAGODA_NEWA")
+
+        assertEquals("", vm.selectedRegion.value)
+        assertEquals(DiscoverCategories.indexOf("PAGODA_NEWA"), vm.selectedCategory.value)
+    }
 }

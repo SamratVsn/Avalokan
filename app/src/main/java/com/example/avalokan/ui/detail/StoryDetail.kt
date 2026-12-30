@@ -87,9 +87,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import com.example.avalokan.R
+import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
 import com.example.avalokan.ui.components.HeritageImage
 import com.example.avalokan.ui.components.PhotoOverlayIconButton
+import com.example.avalokan.ui.components.PlaceSearchRow
 import com.example.avalokan.ui.theme.AvalokanTheme
 import com.example.avalokan.ui.theme.Spacing
 
@@ -97,11 +99,13 @@ import com.example.avalokan.ui.theme.Spacing
 fun StoryDetailScreen(
     storyId: String = "preview",
     onBackClick: () -> Unit = {},
+    onPlaceClick: (String) -> Unit = {},
     viewModel: StoryDetailViewModel = hiltViewModel()
 ) {
     val storyState by viewModel.storyState.collectAsState()
     val likedStoryIds by viewModel.likedStoryIds.collectAsState()
     val savedStoryIds by viewModel.savedStoryIds.collectAsState()
+    val linkedPlaces by viewModel.linkedPlaces.collectAsState()
     DetailBody(
         state = storyState,
         kind = "story",
@@ -110,11 +114,13 @@ fun StoryDetailScreen(
     ) { story ->
         StoryDetailContent(
             story = story,
+            linkedPlaces = linkedPlaces,
             isLiked = story.id in likedStoryIds,
             isSaved = story.id in savedStoryIds,
             onToggleLike = viewModel::toggleLike,
             onToggleSave = viewModel::toggleSave,
-            onBackClick = onBackClick
+            onBackClick = onBackClick,
+            onPlaceClick = onPlaceClick
         )
     }
 }
@@ -122,11 +128,13 @@ fun StoryDetailScreen(
 @Composable
 private fun StoryDetailContent(
     story: Story,
+    linkedPlaces: List<Place>,
     isLiked: Boolean,
     isSaved: Boolean,
     onToggleLike: () -> Boolean,
     onToggleSave: () -> Boolean,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onPlaceClick: (String) -> Unit
 ) {
     val blocks = remember(story.description) { parseStoryBody(story.description) }
     val fallbackTitle = stringResource(R.string.untitled)
@@ -200,6 +208,8 @@ private fun StoryDetailContent(
                         StoryBody(
                             story = story,
                             blocks = blocks,
+                            linkedPlaces = linkedPlaces,
+                            onPlaceClick = onPlaceClick,
                             modifier = Modifier.padding(horizontal = 24.dp)
                                 .padding(top = 24.dp)
                         )
@@ -301,6 +311,8 @@ private fun StoryBody(
     story: Story,
     blocks: List<StoryBlock>,
     modifier: Modifier = Modifier,
+    linkedPlaces: List<Place> = emptyList(),
+    onPlaceClick: (String) -> Unit = {},
 ) {
     val metadata = StoryMetadata.from(story)
     Column(
@@ -339,6 +351,23 @@ private fun StoryBody(
         }
         if (metadata.hasProvenance) {
             StoryProvenance(metadata)
+        }
+        if (linkedPlaces.isNotEmpty()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = stringResource(R.string.story_linked_places),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                linkedPlaces.forEach { place ->
+                    PlaceSearchRow(
+                        place = place,
+                        onClick = { onPlaceClick(place.id) }
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(Spacing.small))
     }

@@ -25,7 +25,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.avalokan.data.local.PreferencesStore
+import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
+import com.example.avalokan.domain.repository.PlaceRepository
 import com.example.avalokan.domain.repository.StoryRepository
 import com.example.avalokan.ui.common.ContentState
 import com.example.avalokan.ui.common.asItemContentState
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ import javax.inject.Inject
 @HiltViewModel
 class StoryDetailViewModel @Inject constructor(
     private val storyRepository: StoryRepository,
+    placeRepository: PlaceRepository,
     private val userPreferences: PreferencesStore,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -58,6 +62,24 @@ class StoryDetailViewModel @Inject constructor(
             SharingStarted.WhileSubscribed(5_000),
             ContentState.Loading
         )
+
+    /**
+     * Places referenced by the story, resolved against the live place
+     * catalogue and kept in the order the story lists them. Unknown ids are
+     * ignored instead of rendering dead links.
+     */
+    val linkedPlaces: StateFlow<List<Place>> = combine(
+        storyState,
+        placeRepository.observePlaces()
+    ) { storyContent, places ->
+        val placeIds = (storyContent as? ContentState.Content)?.data?.placeIds.orEmpty()
+        val byId = places.associateBy { it.id }
+        placeIds.mapNotNull { byId[it] }.distinctBy { it.id }
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
 
     // Mutable local mirrors so a tap is reflected immediately, before the
     // DataStore write round-trips, while still following synced remote changes.

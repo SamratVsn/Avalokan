@@ -86,7 +86,10 @@ fun Event.aboutTitle(): EventAboutTitle = when (primaryKind) {
 fun Event.cta(): EventCta {
     if (!hasValidJoinLink) return EventCta.NONE
     return when {
-        pricing == PricingModel.TICKETED -> EventCta.BOOK_TICKETS
+        // Festivals are public cultural events, not inventory to sell. Send
+        // visitors to the organiser's page instead of a booking flow.
+        pricing == PricingModel.TICKETED && !primaryKind.isFestivalLike ->
+            EventCta.BOOK_TICKETS
         participationRequirement == Participation.REGISTRATION_REQUIRED -> EventCta.REGISTER
         else -> EventCta.VISIT_WEBSITE
     }

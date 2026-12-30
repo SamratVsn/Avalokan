@@ -141,6 +141,7 @@ fun AvalokanNavHost(
             ProfileScreen(
                 onSettingsClick = { navController.navigate(Settings.route) },
                 onEditProfileClick = { navController.navigate(EditProfile.route) },
+                onLoginClick = { navController.navigate(Login.route) },
                 onSeeAllSavedClick = { navController.navigate(SavedPlaces.route) },
                 onPlaceClick = { id -> navController.navigate(PlaceDetail.createRoute(id)) },
                 onEventClick = { id -> navController.navigate(EventDetail.createRoute(id)) },
@@ -200,7 +201,8 @@ fun AvalokanNavHost(
             arguments = listOf(navArgument(StoryDetail.ARG) { type = NavType.StringType })
         ) {
             StoryDetailScreen(
-                onBackClick = { navController.navigateUp() }
+                onBackClick = { navController.navigateUp() },
+                onPlaceClick = { id -> navController.navigate(PlaceDetail.createRoute(id)) }
             )
         }
 

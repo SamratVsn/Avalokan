@@ -93,10 +93,12 @@ class FirestoreEventRepository @Inject constructor(
     )
 
     override fun observeEvents(): Flow<List<Event>> = collection.observeAll()
-        .map { items -> items.map { it.toDomain() } }
+        .map { items ->
+            items.map { it.toDomain() }.filter { it.isHeritageRelevant }
+        }
 
     override fun observeEvent(id: String): Flow<Event?> = collection.observeById(id)
-        .map { it?.toDomain() }
+        .map { it?.toDomain()?.takeIf { event -> event.isHeritageRelevant } }
 
     override suspend fun refresh() = collection.refresh()
     override suspend fun clearCache() = collection.clearCache()

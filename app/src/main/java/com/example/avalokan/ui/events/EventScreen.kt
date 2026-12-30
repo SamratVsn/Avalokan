@@ -89,10 +89,8 @@ import com.example.avalokan.ui.components.HeritageImageRatio
 import com.example.avalokan.ui.components.StateMessage
 import com.example.avalokan.ui.theme.AvalokanTheme
 import com.example.avalokan.ui.theme.BadgeShape
-import com.example.avalokan.ui.theme.GreyBorder
 import com.example.avalokan.ui.theme.PrimaryGreen
 import com.example.avalokan.ui.theme.PrimaryGreenDark
-import com.example.avalokan.ui.theme.SageSoft
 import com.example.avalokan.ui.theme.Spacing
 import com.example.avalokan.ui.theme.StandardCardShape
 
@@ -405,7 +403,7 @@ private fun EventCards(
         onClick = onCardClick,
         modifier = Modifier.fillMaxWidth(),
         shape = StandardCardShape,
-        border = BorderStroke(1.dp, GreyBorder),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(

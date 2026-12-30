@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -60,9 +61,11 @@ class StoryDetailViewModelTest {
     private fun viewModel(
         storyId: String = "boudhanath",
         repository: FakeStoryRepository = FakeStoryRepository(),
+        placeRepository: FakePlaceRepository = FakePlaceRepository(),
         preferences: FakePreferencesStore = FakePreferencesStore(),
     ) = StoryDetailViewModel(
         repository,
+        placeRepository,
         preferences,
         SavedStateHandle(mapOf(NavDestination.StoryDetail.ARG to storyId)),
     )
@@ -126,5 +129,31 @@ class StoryDetailViewModelTest {
         assertTrue(vm.toggleSave())
         advanceUntilIdle()
         assertEquals(setOf("boudhanath"), prefs.savedStoryIds.first())
+    }
+
+    @Test
+    fun `linked places resolve in story order and skip unknown ids`() = runTest {
+        val story = TestStories.first().copy(
+            placeIds = listOf("lumbini-garden", "missing-place", "kathmandu-durbar")
+        )
+        val vm = viewModel(repository = FakeStoryRepository(listOf(story)))
+
+        backgroundScope.launch { vm.linkedPlaces.collect {} }
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("lumbini-garden", "kathmandu-durbar"),
+            vm.linkedPlaces.value.map { it.id }
+        )
+    }
+
+    @Test
+    fun `story without place ids exposes no linked places`() = runTest {
+        val vm = viewModel()
+
+        backgroundScope.launch { vm.linkedPlaces.collect {} }
+        advanceUntilIdle()
+
+        assertTrue(vm.linkedPlaces.value.isEmpty())
     }
 }

@@ -70,8 +70,9 @@ class EventSemanticsTest {
     )
 
     @Test
-    fun `ticketed event with a booking link shows ticket price and book CTA`() {
+    fun `ticketed non-festival event with a booking link shows ticket price and book CTA`() {
         val subject = event(
+            kind = EventKind.WORKSHOP,
             pricing = PricingModel.TICKETED,
             fee = "Rs. 500",
             link = "https://example.com/tickets",
@@ -145,6 +146,7 @@ class EventSemanticsTest {
     @Test
     fun `ticketed event with an unverified fee string has no price block`() {
         val subject = event(
+            kind = EventKind.WORKSHOP,
             pricing = PricingModel.TICKETED,
             fee = "Check Link",
             link = "https://example.com/tickets",
@@ -153,6 +155,18 @@ class EventSemanticsTest {
         assertNull(subject.priceDisplay())
         // The link may still be useful, but it is not a verified booking price.
         assertEquals(EventCta.BOOK_TICKETS, subject.cta())
+    }
+
+    @Test
+    fun `ticketed festival with a link gets a non-commerce website CTA`() {
+        val subject = event(
+            kind = EventKind.FESTIVAL,
+            pricing = PricingModel.TICKETED,
+            fee = "Rs. 500",
+            link = "https://example.com/festival",
+        )
+
+        assertEquals(EventCta.VISIT_WEBSITE, subject.cta())
     }
 
     @Test
@@ -194,6 +208,14 @@ class EventSemanticsTest {
         assertEquals(EventAboutTitle.EVENT, subject.aboutTitle())
         assertEquals(EventKind.TECHNOLOGY_INNOVATION, subject.primaryKind)
         assertFalse(subject.isFeaturedEligible)
+        assertFalse(subject.isHeritageRelevant)
+    }
+
+    @Test
+    fun `festival events remain heritage relevant for listings`() {
+        val subject = event(kind = EventKind.FESTIVAL)
+
+        assertTrue(subject.isHeritageRelevant)
     }
 
     @Test

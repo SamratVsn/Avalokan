@@ -119,7 +119,7 @@ fun EventDetailScreen(
         }
     }
 
-    val linkUnavailable = stringResource(R.string.booking_unavailable)
+    val linkUnavailable = stringResource(R.string.event_link_unavailable)
     DetailBody(
         state = eventState,
         kind = "event",
@@ -127,6 +127,7 @@ fun EventDetailScreen(
         onRetry = viewModel::retry
     ) { loadedEvent ->
         val shareTitle = loadedEvent.title.ifBlank { stringResource(R.string.untitled) }
+        val shareChooserTitle = stringResource(R.string.share_event)
         val onShareClick = {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -135,7 +136,7 @@ fun EventDetailScreen(
                     "Check out this heritage event: $shareTitle on Avalokan, a Nepal Heritage Explorer!"
                 )
             }
-            context.startActivity(Intent.createChooser(intent, "Share event"))
+            context.startActivity(Intent.createChooser(intent, shareChooserTitle))
         }
         EventDetailContent(
             event = loadedEvent,
@@ -271,11 +272,13 @@ private fun EventDetailContent(
                                     } else {
                                         Icons.Default.FavoriteBorder
                                     },
-                                    contentDescription = if (isFavorite) {
-                                        "Remove from favorites"
-                                    } else {
-                                        "Save to favorites"
-                                    },
+                                    contentDescription = stringResource(
+                                        if (isFavorite) {
+                                            R.string.event_remove_favorite
+                                        } else {
+                                            R.string.event_save_favorite
+                                        }
+                                    ),
                                     onClick = onFavoriteClick
                                 )
                             }
@@ -313,17 +316,17 @@ private fun EventDetailContent(
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 MetaRow(
                                     icon = Icons.Default.CalendarMonth,
-                                    label = "Date",
+                                    label = stringResource(R.string.event_date),
                                     value = date.ifBlank { stringResource(R.string.no_date) }
                                 )
                                 MetaRow(
                                     icon = Icons.Default.LocationOn,
-                                    label = "Location",
+                                    label = stringResource(R.string.event_location),
                                     value = location.ifBlank { stringResource(R.string.no_location) }
                                 )
                                 MetaRow(
                                     icon = eventBadgeIcon(eventType),
-                                    label = "Type",
+                                    label = stringResource(R.string.event_type),
                                     value = kindText
                                 )
                                 MetaRow(

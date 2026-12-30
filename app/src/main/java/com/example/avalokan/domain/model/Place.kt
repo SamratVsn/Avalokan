@@ -189,6 +189,16 @@ data class Place(
         get() = regionLabel.ifBlank { locality.trim() }
 
     /**
+     * Stable value used by Discover's region chips. Province is the broadest
+     * reliable region; district and locality are fallbacks for partial records.
+     */
+    val filterRegion: String
+        get() = province.trim().ifBlank { district.trim() }.ifBlank { locality.trim() }
+
+    fun matchesRegion(region: String): Boolean =
+        region.isBlank() || filterRegion.equals(region.trim(), ignoreCase = true)
+
+    /**
      * The short line a comparison card shows. Significance is editorial context
      * written for exactly this purpose; description is the fallback for older
      * documents that predate the field.

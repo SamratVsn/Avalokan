@@ -61,6 +61,10 @@ class DiscoverViewModel @Inject constructor(
     private val _selectedCategory = MutableStateFlow(0)
     val selectedCategory: StateFlow<Int> = _selectedCategory.asStateFlow()
 
+    /** Blank means "all regions". */
+    private val _selectedRegion = MutableStateFlow("")
+    val selectedRegion: StateFlow<String> = _selectedRegion.asStateFlow()
+
     /**
      * Comparison order, kept in [SavedStateHandle] so it survives configuration
      * changes and process death. "Recommended" is always available as a reset.
@@ -105,6 +109,7 @@ class DiscoverViewModel @Inject constructor(
         // Matches the chips' first paint, so the initial subscription does not
         // briefly emit an empty category row before the cache resolves.
         val availableCategories: List<String> = listOf("All"),
+        val availableRegions: List<String> = emptyList(),
         val recommended: List<Place> = emptyList()
     )
 
@@ -112,17 +117,26 @@ class DiscoverViewModel @Inject constructor(
         contentState,
         _query,
         _selectedCategory,
-        _sort
-    ) { content, query, selected, sort ->
+        _sort,
+        _selectedRegion
+    ) { content, query, selected, sort, selectedRegion ->
         val remote = content.dataOrNull.orEmpty()
         val categoryKey = DiscoverCategories.getOrElse(selected) { "All" }
         val typologyGroup = HeritageGroup.fromKey(categoryKey)
+        val regions = remote
+            .map { it.filterRegion }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+        // A region that vanished from the catalogue must not leave the list
+        // permanently empty; fall back to showing all regions.
+        val activeRegion = selectedRegion.takeIf { it in regions }.orEmpty()
         DiscoverState(
             // Search relevance decides membership order first; the chosen sort
             // then reorders the matches. sortedBy is stable, so curated order is
             // kept within each relevance tier when "Recommended" is active.
             sites = remote
-                .filter { site -> site.matches(typologyGroup) }
+                .filter { site -> site.matches(typologyGroup) && site.matchesRegion(activeRegion) }
                 .mapNotNull { site -> site.searchRank(query)?.let { rank -> site to rank } }
                 .sortedBy { (_, rank) -> rank }
                 .map { (site, _) -> site }
@@ -131,6 +145,7 @@ class DiscoverViewModel @Inject constructor(
                 val group = HeritageGroup.fromKey(filter)
                 filter == "All" || remote.any { it.matches(group) }
             },
+            availableRegions = regions,
             // Editorial order: featured content first, then the repository's
             // curated order. Never rank places by an unsourced rating.
             recommended = remote
@@ -153,6 +168,11 @@ class DiscoverViewModel @Inject constructor(
             listOf("All")
         )
 
+    /** Regions that actually have at least one place — safe to suggest. */
+    val availableRegions: StateFlow<List<String>> = discoverState
+        .map { it.availableRegions }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     /** A few places worth showing when a search returns nothing. */
     val recommended: StateFlow<List<Place>> = discoverState
         .map { it.recommended }
@@ -162,9 +182,12 @@ class DiscoverViewModel @Inject constructor(
 
     fun onCategorySelect(index: Int) { _selectedCategory.value = index }
 
+    fun onRegionSelect(region: String) { _selectedRegion.value = region }
+
     /** Clears the search and jumps straight to a category that has content. */
     fun onSuggestionSelect(label: String) {
         _query.value = ""
+        _selectedRegion.value = ""
         val index = DiscoverCategories.indexOfFirst { it.equals(label, ignoreCase = true) }
         if (index >= 0) _selectedCategory.value = index
     }

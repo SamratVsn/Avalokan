@@ -45,6 +45,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Edit
@@ -97,6 +98,7 @@ private val ShelfCardWidth = 272.dp
 fun ProfileScreen(
     onSettingsClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
+    onLoginClick: () -> Unit = {},
     onSeeAllSavedClick: () -> Unit = {},
     onPlaceClick: (String) -> Unit = {},
     onEventClick: (String) -> Unit = {},
@@ -114,6 +116,7 @@ fun ProfileScreen(
     val visitedPlaces by viewModel.visitedPlaces.collectAsState()
     val favoriteEvents by viewModel.favoriteEvents.collectAsState()
     val savedStories by viewModel.savedStories.collectAsState()
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState()
 
     ProfileContent(
         userName = userName,
@@ -125,8 +128,10 @@ fun ProfileScreen(
         visitedPlaces = visitedPlaces,
         favoriteEvents = favoriteEvents,
         savedStories = savedStories,
+        isLoggedIn = isLoggedIn,
         onSettingsClick = onSettingsClick,
         onEditProfileClick = onEditProfileClick,
+        onLoginClick = onLoginClick,
         onSeeAllSavedClick = onSeeAllSavedClick,
         onPlaceClick = onPlaceClick,
         onToggleSave = viewModel::toggleSave,
@@ -148,8 +153,10 @@ private fun ProfileContent(
     visitedPlaces: List<Place>,
     favoriteEvents: List<Event>,
     savedStories: List<Story> = emptyList(),
+    isLoggedIn: Boolean = true,
     onSettingsClick: () -> Unit,
     onEditProfileClick: () -> Unit,
+    onLoginClick: () -> Unit = {},
     onSeeAllSavedClick: () -> Unit,
     onPlaceClick: (String) -> Unit,
     onToggleSave: (String) -> Unit,
@@ -190,7 +197,9 @@ private fun ProfileContent(
             bio = bio,
             stats = stats,
             avatarUri = avatarUri,
+            isLoggedIn = isLoggedIn,
             onEditProfileClick = onEditProfileClick,
+            onLoginClick = onLoginClick,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
         PlaceShelf(
@@ -243,7 +252,9 @@ private fun UserSection(
     bio: String,
     stats: ProfileStats,
     avatarUri: String?,
+    isLoggedIn: Boolean,
     onEditProfileClick: () -> Unit,
+    onLoginClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -285,14 +296,26 @@ private fun UserSection(
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
             )
             Spacer(Modifier.height(12.dp))
-            FilledTonalButton(onClick = onEditProfileClick) {
-                Icon(
-                    Icons.Default.Edit,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.editProfile))
+            if (isLoggedIn) {
+                FilledTonalButton(onClick = onEditProfileClick) {
+                    Icon(
+                        Icons.Default.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.editProfile))
+                }
+            } else {
+                FilledTonalButton(onClick = onLoginClick) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Login,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.logIn))
+                }
             }
             Spacer(Modifier.height(12.dp))
             Row(
@@ -512,7 +535,7 @@ private fun SavedStories(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(
-            title = "Saved Stories",
+            title = stringResource(R.string.saved_stories),
             count = savedStories.size,
             actionLabel = "",
             onAction = null
@@ -707,8 +730,10 @@ private fun ProfilePreview() {
             visitedPlaces = emptyList(),
             favoriteEvents = emptyList(),
             savedStories = emptyList(),
+            isLoggedIn = true,
             onSettingsClick = {},
             onEditProfileClick = {},
+            onLoginClick = {},
             onSeeAllSavedClick = {},
             onPlaceClick = {},
             onToggleSave = {},

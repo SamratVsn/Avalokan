@@ -68,20 +68,40 @@ class ProfileViewModel @Inject constructor(
     private val avatarStore: AvatarStore,
 ) : ViewModel() {
 
+    private data class AuthIdentity(
+        val uid: String?,
+        val isLoggedIn: Boolean
+    )
+
     /**
-     * Current uid, then every change to it. Driven by auth state rather than
-     * read once at construction, so a user who signs in after this ViewModel
-     * exists still gets their profile — and a sign-out stops feeding it the
-     * previous user's document.
+     * Current uid and whether the account is a real sign-in, then every change.
+     * Driven by auth state rather than read once at construction, so a user
+     * who signs in after this ViewModel exists still gets their profile — and
+     * a sign-out stops feeding it the previous user's document.
      */
-    private val uid: Flow<String?> = callbackFlow {
+    private val authIdentity: Flow<AuthIdentity> = callbackFlow {
         val auth = FirebaseAuth.getInstance()
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-            trySend(firebaseAuth.currentUser?.uid)
+            val user = firebaseAuth.currentUser
+            trySend(
+                AuthIdentity(
+                    uid = user?.uid,
+                    isLoggedIn = user?.isAnonymous == false && !user.uid.isNullOrBlank()
+                )
+            )
         }
         auth.addAuthStateListener(listener)
         awaitClose { auth.removeAuthStateListener(listener) }
     }.distinctUntilChanged()
+
+    private val uid: Flow<String?> = authIdentity
+        .map { it.uid }
+        .distinctUntilChanged()
+
+    /** False for signed-out or anonymous Firebase sessions. */
+    val isLoggedIn: StateFlow<Boolean> = authIdentity
+        .map { it.isLoggedIn }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val remoteProfile: StateFlow<UserProfile?> = uid
         .flatMapLatest { id ->
@@ -189,6 +209,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun updateName(name: String) {
+        if (currentUid() == null) return
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         _userName.value = trimmed
@@ -196,13 +217,21 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun updateBio(bio: String) {
+        if (currentUid() == null) return
         val trimmed = bio.trim()
         _bio.value = trimmed
         persist(bio = trimmed)
     }
 
+    /** Anonymous guests must not write profile data to Firestore. */
+    private fun currentUid(): String? {
+        val user = FirebaseAuth.getInstance().currentUser ?: return null
+        if (user.isAnonymous) return null
+        return user.uid.takeIf { it.isNotBlank() }
+    }
+
     private fun persist(displayName: String? = null, bio: String? = null) {
-        val id = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val id = currentUid() ?: return
         viewModelScope.launch {
             userRepository.saveUser(
                 UserProfile(
