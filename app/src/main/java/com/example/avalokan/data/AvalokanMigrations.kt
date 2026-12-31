@@ -29,7 +29,7 @@ import androidx.sqlite.execSQL
  *
  * These tables are a disposable Firestore cache, but the migration still keeps
  * the cached rows so an offline launch after an app update does not flash an
- * empty Discover/Events screen. Fresh installs create the same columns from the
+ * empty Discover screen. Fresh installs create the same columns from the
  * entity definitions.
  */
 internal val MIGRATION_9_10 = Migration(9, 10) { connection ->
@@ -71,4 +71,12 @@ internal val MIGRATION_9_10 = Migration(9, 10) { connection ->
     storyColumns.forEach { column ->
         connection.execSQL("ALTER TABLE stories ADD COLUMN $column TEXT NOT NULL DEFAULT ''")
     }
+}
+
+/**
+ * v10 -> v11 removes the retired events cache table. Places and stories stay
+ * intact so an offline launch keeps working after the feature removal.
+ */
+internal val MIGRATION_10_11 = Migration(10, 11) { connection ->
+    connection.execSQL("DROP TABLE IF EXISTS events")
 }

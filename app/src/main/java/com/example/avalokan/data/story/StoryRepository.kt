@@ -62,8 +62,6 @@ internal fun toStoryItem(id: String, field: (String) -> Any?): StoryItem {
             .ifEmpty { seed?.secondaryCategories.orEmpty() },
         typologies = field("typologies").asStringList().ifEmpty { seed?.typologies.orEmpty() },
         tags = field("tags").asStringList().ifEmpty { seed?.tags.orEmpty() },
-        relatedEventIds = field("relatedEventIds").asStringList()
-            .ifEmpty { seed?.relatedEventIds.orEmpty() },
         period = field("period").asText().ifBlank { seed?.period.orEmpty() }
     )
 }

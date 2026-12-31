@@ -37,9 +37,9 @@ sealed interface NavDestination {
         override val route = "discover"
         override val titleRes = R.string.discover
     }
-    data object Events : NavDestination {
-        override val route = "events"
-        override val titleRes = R.string.events
+    data object Map : NavDestination {
+        override val route = "map"
+        override val titleRes = R.string.map
     }
     data object Profile : NavDestination {
         override val route = "profile"
@@ -82,11 +82,10 @@ sealed interface NavDestination {
         override val titleRes = R.string.nearby_heritage_title
     }
 
-    data object EventDetail : NavDestination {
-        const val ARG = "eventId"
-        override val route = "event_detail/{eventId}"
-        override val titleRes = R.string.event_detail
-        fun createRoute(eventId: String) = "event_detail/$eventId"
+    /** Local form for adding a place the user knows about. */
+    data object AddPlace : NavDestination {
+        override val route = "add_place"
+        override val titleRes = R.string.add_place_title
     }
 
     data object PlaceDetail : NavDestination {

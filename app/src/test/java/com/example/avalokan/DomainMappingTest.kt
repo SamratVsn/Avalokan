@@ -21,13 +21,10 @@
 
 package com.example.avalokan
 
-import com.example.avalokan.data.event.EventItem
-import com.example.avalokan.data.event.toDomain
 import com.example.avalokan.data.place.PlaceItem
 import com.example.avalokan.data.place.toDomain
 import com.example.avalokan.data.story.StoryItem
 import com.example.avalokan.data.story.toDomain
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
 import org.junit.Assert.assertEquals
@@ -111,76 +108,9 @@ class DomainMappingTest {
                 tags = listOf("Malla Period", "UNESCO World Heritage"),
                 locality = "Kathmandu",
                 relatedPlaceIds = listOf("patan-durbar"),
-                relatedEventIds = listOf("indra-jatra"),
                 sourceLabel = "Department of Archaeology",
                 sourceUrl = "https://example.com/source",
                 lastVerifiedAt = "2026-10-01",
-                verificationStatus = "VERIFIED"
-            ),
-            entity.toDomain()
-        )
-    }
-
-    @Test
-    fun `event entity maps every field to the domain model`() {
-        val entity = EventItem(
-            id = "indra-jatra",
-            title = "Indra Jatra",
-            description = "Chariot procession",
-            meta = "Kathmandu • Cultural",
-            fee = "Free",
-            action = "Book >",
-            type = "RELIGIOUS",
-            date = "Sept 17, 2026",
-            imageUrl = "https://example.com/event.jpg",
-            featured = true,
-            joinLink = "https://example.com/join",
-            eventKind = "FESTIVAL",
-            locality = "NATIONWIDE",
-            ticketing = "FREE",
-            priceBasis = "PER_PERSON",
-            participation = "OPEN",
-            format = "FESTIVAL",
-            secondaryCategories = listOf("RELIGIOUS_CELEBRATION"),
-            tags = listOf("Hindu Festival", "Festival of Lights"),
-            placeId = "kathmandu-durbar",
-            storyId = "boudhanath",
-            relatedPlaceIds = listOf("kathmandu-durbar"),
-            relatedEventIds = listOf("chhath"),
-            sourceLabel = "Kathmandu Metropolitan City",
-            sourceUrl = "https://example.com/event-source",
-            lastVerifiedAt = "2026-09-20",
-            verificationStatus = "VERIFIED"
-        )
-
-        assertEquals(
-            Event(
-                id = "indra-jatra",
-                title = "Indra Jatra",
-                description = "Chariot procession",
-                meta = "Kathmandu • Cultural",
-                fee = "Free",
-                action = "Book >",
-                type = "RELIGIOUS",
-                date = "Sept 17, 2026",
-                imageUrl = "https://example.com/event.jpg",
-                featured = true,
-                joinLink = "https://example.com/join",
-                eventKind = "FESTIVAL",
-                locality = "NATIONWIDE",
-                ticketing = "FREE",
-                priceBasis = "PER_PERSON",
-                participation = "OPEN",
-                format = "FESTIVAL",
-                secondaryCategories = listOf("RELIGIOUS_CELEBRATION"),
-                tags = listOf("Hindu Festival", "Festival of Lights"),
-                placeId = "kathmandu-durbar",
-                storyId = "boudhanath",
-                relatedPlaceIds = listOf("kathmandu-durbar"),
-                relatedEventIds = listOf("chhath"),
-                sourceLabel = "Kathmandu Metropolitan City",
-                sourceUrl = "https://example.com/event-source",
-                lastVerifiedAt = "2026-09-20",
                 verificationStatus = "VERIFIED"
             ),
             entity.toDomain()
@@ -234,7 +164,6 @@ class DomainMappingTest {
                 secondaryCategories = listOf("HISTORY_CIVILIZATION", "ARCHITECTURE_HERITAGE"),
                 typologies = listOf("STUPA"),
                 tags = listOf("Tibetan Buddhism", "Buddhist Heritage"),
-                relatedEventIds = listOf("buddha-jayanti"),
                 period = "14th century"
             ),
             entity.toDomain()

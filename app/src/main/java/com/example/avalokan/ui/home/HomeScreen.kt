@@ -101,7 +101,6 @@ fun AvalokanHome(
     modifier: Modifier = Modifier,
     onStoryClick: (String) -> Unit = {},
     onPlaceClick: (String) -> Unit = {},
-    onExploreEventsClick: () -> Unit = {},
     onViewAllCategoryClick: (String) -> Unit = {},
     onViewAllPlacesClick: () -> Unit = {},
     onViewAllNearbyClick: () -> Unit = {},
@@ -130,7 +129,6 @@ fun AvalokanHome(
             categories = categories,
             onStoryClick = onStoryClick,
             onPlaceClick = onPlaceClick,
-            onExploreEventsClick = onExploreEventsClick,
             onViewAllCategoryClick = onViewAllCategoryClick,
             onViewAllPlacesClick = onViewAllPlacesClick,
             onNotificationsClick = onNotificationsClick,
@@ -152,7 +150,6 @@ private fun HomeContent(
     categories: List<HomeCategory>,
     onStoryClick: (String) -> Unit,
     onPlaceClick: (String) -> Unit,
-    onExploreEventsClick: () -> Unit,
     onViewAllCategoryClick: (String) -> Unit,
     onViewAllPlacesClick: () -> Unit,
     onNotificationsClick: () -> Unit = {},
@@ -191,17 +188,15 @@ private fun HomeContent(
                 title = stringResource(R.string.load_places_error_title),
                 message = stringResource(R.string.load_places_error_message),
                 actionLabel = stringResource(R.string.retry),
-                onAction = onRetry,
-                secondaryActionLabel = stringResource(R.string.explore_events),
-                onSecondaryAction = onExploreEventsClick
+                onAction = onRetry
             )
 
             ContentState.Empty -> StateMessage(
                 icon = Icons.Default.ExploreOff,
                 title = stringResource(R.string.empty_places_title),
                 message = stringResource(R.string.empty_places_message),
-                actionLabel = stringResource(R.string.explore_events),
-                onAction = onExploreEventsClick
+                actionLabel = stringResource(R.string.browse_all_places),
+                onAction = onViewAllPlacesClick
             )
 
             is ContentState.Content -> {
@@ -644,7 +639,6 @@ private fun HomeScreenPreview(){
             ),
             onStoryClick = {},
             onPlaceClick = {},
-            onExploreEventsClick = {},
             onViewAllCategoryClick = {},
             onViewAllPlacesClick = {},
             onRetry = {}

@@ -21,18 +21,12 @@
 
 package com.example.avalokan
 
-import com.example.avalokan.domain.classification.EventFormat
-import com.example.avalokan.domain.classification.EventKind
-import com.example.avalokan.domain.classification.GeographicScope
 import com.example.avalokan.domain.classification.HeritageGroup
 import com.example.avalokan.domain.classification.HeritageTypology
-import com.example.avalokan.domain.classification.Participation
 import com.example.avalokan.domain.classification.PlaceAttribute
 import com.example.avalokan.domain.classification.PlaceBadge
 import com.example.avalokan.domain.classification.PlacePrimaryCategory
-import com.example.avalokan.domain.classification.PricingModel
 import com.example.avalokan.domain.classification.StoryCategory
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
 import org.junit.Assert.assertEquals
@@ -215,67 +209,6 @@ class HeritageClassificationTest {
             ),
             subject.placeAttributes,
         )
-    }
-
-    @Test
-    fun `event kind parsing is explicit and legacy Cultural stays OTHER`() {
-        assertEquals(EventKind.FESTIVAL, EventKind.fromKey("festival"))
-        assertEquals(EventKind.TECHNOLOGY_INNOVATION, EventKind.fromKey("TECH"))
-        assertEquals(EventKind.RELIGIOUS_CELEBRATION, EventKind.fromKey("Religious"))
-
-        // A legacy generic type must never be silently promoted to a festival.
-        assertEquals(EventKind.OTHER, EventKind.fromLegacyType("Cultural"))
-        assertEquals(EventKind.OTHER, EventKind.fromLegacyType(null))
-        assertEquals(EventKind.TECHNOLOGY_INNOVATION, EventKind.fromLegacyType("Technical"))
-    }
-
-    @Test
-    fun `festival-like kinds are the only featured eligible events`() {
-        assertTrue(EventKind.FESTIVAL.isFestivalLike)
-        assertTrue(EventKind.RELIGIOUS_CELEBRATION.isFestivalLike)
-        assertTrue(EventKind.LOCAL_TRADITION.isFestivalLike)
-        assertFalse(EventKind.WORKSHOP.isFestivalLike)
-        assertFalse(EventKind.TECHNOLOGY_INNOVATION.isFestivalLike)
-        assertFalse(EventKind.OTHER.isFestivalLike)
-    }
-
-    @Test
-    fun `unknown event kind falls back to the conservative legacy type`() {
-        val subject = Event(
-            id = "event",
-            title = "Event",
-            description = "",
-            eventKind = "FUTURE_KIND",
-            type = "Technical",
-        )
-
-        assertEquals(EventKind.TECHNOLOGY_INNOVATION, subject.primaryKind)
-    }
-
-    @Test
-    fun `event scope unknown is explicit rather than invented`() {
-        assertEquals(GeographicScope.NATIONWIDE, GeographicScope.fromKey("national"))
-        assertEquals(GeographicScope.LOCAL, GeographicScope.fromKey("municipality"))
-        assertEquals(GeographicScope.REGIONAL, GeographicScope.fromKey("Province"))
-        assertEquals(GeographicScope.UNKNOWN, GeographicScope.fromKey(""))
-        assertEquals(GeographicScope.UNKNOWN, GeographicScope.fromKey("SOMEWHERE"))
-    }
-
-    @Test
-    fun `participation and pricing tolerate aliases and unknown values`() {
-        assertEquals(Participation.OPEN, Participation.fromKey("public"))
-        assertEquals(Participation.REGISTRATION_REQUIRED, Participation.fromKey("registration"))
-        assertEquals(Participation.UNKNOWN, Participation.fromKey("weird"))
-
-        assertEquals(PricingModel.TICKETED, PricingModel.fromKey("paid"))
-        assertEquals(PricingModel.DONATION, PricingModel.fromKey("donation_based"))
-        assertEquals(PricingModel.UNKNOWN, PricingModel.fromKey(""))
-    }
-
-    @Test
-    fun `event format parsing is independent from kind`() {
-        assertEquals(EventFormat.CONFERENCE, EventFormat.fromKey("conference"))
-        assertNull(EventFormat.fromKey("FUTURE_FORMAT"))
     }
 
     @Test

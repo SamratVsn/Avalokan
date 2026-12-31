@@ -47,7 +47,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
@@ -74,7 +73,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.avalokan.R
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
 import com.example.avalokan.ui.components.CircleIconButton
@@ -90,7 +88,7 @@ private val ShelfCardWidth = 272.dp
 
 /**
  * The user's personal exploration space: identity, then everything they chose
- * to keep — saved places, places they marked as visited, favorite events —
+ * to keep — saved places, places they marked as visited, saved stories —
  * each linking back to its detail screen. Every count is derived from the same
  * lists shown below it. No social or public-profile features.
  */
@@ -101,10 +99,8 @@ fun ProfileScreen(
     onLoginClick: () -> Unit = {},
     onSeeAllSavedClick: () -> Unit = {},
     onPlaceClick: (String) -> Unit = {},
-    onEventClick: (String) -> Unit = {},
     onStoryClick: (String) -> Unit = {},
     onDiscoverClick: () -> Unit = {},
-    onEventsClick: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val userName by viewModel.userName.collectAsState()
@@ -114,7 +110,6 @@ fun ProfileScreen(
     val savedPlaces by viewModel.savedPlaces.collectAsState()
     val savedIds by viewModel.savedIds.collectAsState()
     val visitedPlaces by viewModel.visitedPlaces.collectAsState()
-    val favoriteEvents by viewModel.favoriteEvents.collectAsState()
     val savedStories by viewModel.savedStories.collectAsState()
     val isLoggedIn by viewModel.isLoggedIn.collectAsState()
 
@@ -126,7 +121,6 @@ fun ProfileScreen(
         savedPlaces = savedPlaces,
         savedIds = savedIds,
         visitedPlaces = visitedPlaces,
-        favoriteEvents = favoriteEvents,
         savedStories = savedStories,
         isLoggedIn = isLoggedIn,
         onSettingsClick = onSettingsClick,
@@ -135,10 +129,8 @@ fun ProfileScreen(
         onSeeAllSavedClick = onSeeAllSavedClick,
         onPlaceClick = onPlaceClick,
         onToggleSave = viewModel::toggleSave,
-        onEventClick = onEventClick,
         onStoryClick = onStoryClick,
-        onDiscoverClick = onDiscoverClick,
-        onEventsClick = onEventsClick
+        onDiscoverClick = onDiscoverClick
     )
 }
 
@@ -151,7 +143,6 @@ private fun ProfileContent(
     savedPlaces: List<Place>,
     savedIds: Set<String>,
     visitedPlaces: List<Place>,
-    favoriteEvents: List<Event>,
     savedStories: List<Story> = emptyList(),
     isLoggedIn: Boolean = true,
     onSettingsClick: () -> Unit,
@@ -160,10 +151,8 @@ private fun ProfileContent(
     onSeeAllSavedClick: () -> Unit,
     onPlaceClick: (String) -> Unit,
     onToggleSave: (String) -> Unit,
-    onEventClick: (String) -> Unit,
     onStoryClick: (String) -> Unit = {},
-    onDiscoverClick: () -> Unit,
-    onEventsClick: () -> Unit
+    onDiscoverClick: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize()
@@ -225,12 +214,6 @@ private fun ProfileContent(
             emptyTitle = stringResource(R.string.visited_places_empty),
             emptyMessage = stringResource(R.string.visited_places_empty_hint),
             onEmptyAction = onDiscoverClick
-        )
-        FavoriteEvents(
-            favoriteEvents = favoriteEvents,
-            onEventClick = onEventClick,
-            onEventsClick = onEventsClick,
-            modifier = Modifier.padding(horizontal = 24.dp)
         )
         if (savedStories.isNotEmpty()) {
             SavedStories(
@@ -324,7 +307,7 @@ private fun UserSection(
             ) {
                 UserSectionInfo(stats.visited, stringResource(R.string.profile_stat_visited))
                 UserSectionInfo(stats.saved, stringResource(R.string.profile_stat_saved))
-                UserSectionInfo(stats.favorites, stringResource(R.string.profile_stat_favorites))
+                UserSectionInfo(stats.stories, stringResource(R.string.profile_stat_stories))
             }
         }
     }
@@ -437,92 +420,6 @@ private fun SectionHeader(
                     fontWeight = FontWeight.Bold
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun FavoriteEvents(
-    favoriteEvents: List<Event>,
-    onEventClick: (String) -> Unit,
-    onEventsClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            title = stringResource(R.string.favoriteEvents),
-            count = favoriteEvents.size,
-            actionLabel = stringResource(R.string.browse_events),
-            onAction = onEventsClick.takeIf { favoriteEvents.isNotEmpty() }
-        )
-        if (favoriteEvents.isEmpty()) {
-            EmptyCollectionCard(
-                icon = Icons.Default.CalendarMonth,
-                title = stringResource(R.string.favorite_events_empty_title),
-                message = stringResource(R.string.favorite_events_empty_hint),
-                actionLabel = stringResource(R.string.browse_events),
-                onAction = onEventsClick
-            )
-        } else {
-            favoriteEvents.forEach { event ->
-                FavoriteEventRow(event = event, onClick = { onEventClick(event.id) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun FavoriteEventRow(event: Event, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        shape = StandardCardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                HeritageImage(
-                    imageUrl = event.imageUrl,
-                    contentDescription = event.title,
-                    fallbackIcon = Icons.Default.CalendarMonth,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = event.title.ifBlank { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = event.meta.substringBefore("•").trim()
-                        .ifBlank { stringResource(R.string.no_location) },
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = event.date.ifBlank { stringResource(R.string.no_date) },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -728,7 +625,6 @@ private fun ProfilePreview() {
             savedPlaces = emptyList(),
             savedIds = emptySet(),
             visitedPlaces = emptyList(),
-            favoriteEvents = emptyList(),
             savedStories = emptyList(),
             isLoggedIn = true,
             onSettingsClick = {},
@@ -737,10 +633,8 @@ private fun ProfilePreview() {
             onSeeAllSavedClick = {},
             onPlaceClick = {},
             onToggleSave = {},
-            onEventClick = {},
             onStoryClick = {},
-            onDiscoverClick = {},
-            onEventsClick = {}
+            onDiscoverClick = {}
         )
     }
 }

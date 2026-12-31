@@ -25,7 +25,6 @@ import androidx.room3.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.avalokan.data.AvalokanDatabase
-import com.example.avalokan.data.event.EventItem
 import com.example.avalokan.data.place.PlaceItem
 import com.example.avalokan.data.story.StoryItem
 import kotlinx.coroutines.flow.first
@@ -71,14 +70,14 @@ class ContentDaoTest {
 
     @Test
     fun deleteByIdRemovesOnlyTheRequestedRow() = runBlocking {
-        val eventDao = database.eventDao()
-        eventDao.replaceAll(listOf(event("a"), event("b")))
+        val placeDao = database.placeDao()
+        placeDao.replaceAll(listOf(place("a"), place("b")))
 
-        eventDao.deleteById("a")
+        placeDao.deleteById("a")
 
-        assertEquals(listOf("b"), eventDao.observeAll().first().map { it.id })
-        assertNull(eventDao.observeById("a").first())
-        assertEquals("b", eventDao.observeById("b").first()?.id)
+        assertEquals(listOf("b"), placeDao.observeAll().first().map { it.id })
+        assertNull(placeDao.observeById("a").first())
+        assertEquals("b", placeDao.observeById("b").first()?.id)
     }
 
     @Test
@@ -94,12 +93,6 @@ class ContentDaoTest {
     private fun place(id: String) = PlaceItem(
         id = id,
         name = "Place $id",
-        description = "Description $id",
-    )
-
-    private fun event(id: String) = EventItem(
-        id = id,
-        title = "Event $id",
         description = "Description $id",
     )
 

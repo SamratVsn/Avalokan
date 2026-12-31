@@ -26,7 +26,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.avalokan.data.auth.AuthRepository
 import com.example.avalokan.data.local.AvatarStore
 import com.example.avalokan.data.local.PreferencesStore
-import com.example.avalokan.domain.repository.EventRepository
 import com.example.avalokan.domain.repository.PlaceRepository
 import com.example.avalokan.domain.repository.StoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,7 +46,6 @@ data class SettingsUiState(
 class SettingsViewModel @Inject constructor(
     private val userPreferences: PreferencesStore,
     private val placeRepository: PlaceRepository,
-    private val eventRepository: EventRepository,
     private val storyRepository: StoryRepository,
     private val authRepository: AuthRepository,
     private val avatarStore: AvatarStore,
@@ -80,7 +78,6 @@ class SettingsViewModel @Inject constructor(
     fun clearCachedData() {
         viewModelScope.launch {
             placeRepository.clearCache()
-            eventRepository.clearCache()
             storyRepository.clearCache()
         }
     }

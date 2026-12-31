@@ -51,8 +51,8 @@ class UserLibrarySyncTest {
 
     @Test
     fun `newer local snapshot is pushed over older remote content`() {
-        val local = UserLibrary(favoriteEventIds = setOf("heritage-walk"), updatedAt = 30L)
-        val remote = UserLibrary(favoriteEventIds = setOf("dashain-festival"), updatedAt = 20L)
+        val local = UserLibrary(likedStoryIds = setOf("boudhanath"), updatedAt = 30L)
+        val remote = UserLibrary(likedStoryIds = setOf("swayambhu-story"), updatedAt = 20L)
         assertEquals(LibrarySyncAction.PUSH_LOCAL, decideLibrarySync(local, remote))
     }
 
@@ -78,6 +78,7 @@ class UserLibrarySyncTest {
     fun `firestore field mapping rejects unsafe ids and malformed timestamps`() {
         val fields = mapOf(
             "savedPlaceIds" to listOf("patan-durbar", "../bad", ""),
+            // Legacy fields on existing user documents must be ignored, not crash.
             "favoriteEventIds" to "dashain-festival",
             "visitedPlaceIds" to listOf("swayambhu"),
             "likedStoryIds" to null,
@@ -87,7 +88,6 @@ class UserLibrarySyncTest {
         val library = UserLibrary.fromField { fields[it] }
 
         assertEquals(setOf("patan-durbar"), library.savedPlaceIds)
-        assertEquals(setOf("dashain-festival"), library.favoriteEventIds)
         assertEquals(setOf("swayambhu"), library.visitedPlaceIds)
         assertEquals(emptySet<String>(), library.likedStoryIds)
         assertEquals(setOf("boudhanath"), library.savedStoryIds)
@@ -106,6 +106,6 @@ class UserLibrarySyncTest {
         assertEquals(listOf("patan-durbar", "swayambhu"), payload["savedPlaceIds"])
         assertEquals(listOf("boudhanath"), payload["likedStoryIds"])
         assertEquals(99L, payload["collectionsUpdatedAt"])
-        assertTrue((payload["favoriteEventIds"] as List<*>).isEmpty())
+        assertTrue("favoriteEventIds" !in payload)
     }
 }

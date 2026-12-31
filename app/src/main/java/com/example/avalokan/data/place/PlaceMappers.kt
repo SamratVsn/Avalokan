@@ -58,7 +58,6 @@ internal fun PlaceItem.toDomain(): Place = Place(
     tags = tags,
     locality = locality,
     relatedPlaceIds = relatedPlaceIds,
-    relatedEventIds = relatedEventIds,
     sourceLabel = sourceLabel,
     sourceUrl = sourceUrl,
     lastVerifiedAt = lastVerifiedAt,

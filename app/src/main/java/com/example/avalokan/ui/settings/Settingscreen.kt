@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.AlertDialog
@@ -105,6 +106,7 @@ fun SettingsScreen(
     onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onSecurityClick: () -> Unit = {},
+    onAddPlaceClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     onLoginClick: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
@@ -161,7 +163,8 @@ fun SettingsScreen(
         onLoginClick = onLoginClick,
         onBackClick = onBackClick,
         onEditProfileClick = onEditProfileClick,
-        onSecurityClick = onSecurityClick
+        onSecurityClick = onSecurityClick,
+        onAddPlaceClick = onAddPlaceClick
     )
 }
 
@@ -174,6 +177,7 @@ private fun SettingsContent(
     onBackClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onSecurityClick: () -> Unit,
+    onAddPlaceClick: () -> Unit = {},
     onClearCache: () -> Unit,
     onResetSettings: () -> Unit,
     onSendSuggestions: () -> Unit,
@@ -229,6 +233,10 @@ private fun SettingsContent(
                 onThemeCycle = onThemeCycle,
                 modifier = Modifier.padding(horizontal = Spacing.sidePadding)
             )
+            PlacesSection(
+                onAddPlaceClick = onAddPlaceClick,
+                modifier = Modifier.padding(horizontal = Spacing.sidePadding)
+            )
             SuppNFeed(
                 onSendSuggestions = onSendSuggestions,
                 onAboutClick = onAboutClick,
@@ -279,7 +287,7 @@ private fun SettingsContent(
             AlertDialog(
                 onDismissRequest = { showClearDialog = false },
                 title = { Text(text = "Clear cached data?") },
-                text = { Text(text = "Downloaded places and events will be removed and re-fetched from the server.") },
+                text = { Text(text = "Downloaded places and stories will be removed and re-fetched from the server. Places you added stay on this device.") },
                 confirmButton = {
                     TextButton(onClick = {
                         showClearDialog = false
@@ -295,7 +303,7 @@ private fun SettingsContent(
             AlertDialog(
                 onDismissRequest = { showResetDialog = false },
                 title = { Text(text = "Reset all settings?") },
-                text = { Text(text = "Theme, notifications, avatar and saved places return to defaults.") },
+                text = { Text(text = "Theme, notifications, avatar and saved places return to defaults. Places you added stay on this device.") },
                 confirmButton = {
                     TextButton(onClick = {
                         showResetDialog = false
@@ -321,6 +329,32 @@ private fun SettingsContent(
                 dismissButton = {
                     TextButton(onClick = { showLogoutDialog = false }) { Text(text = "Cancel") }
                 }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlacesSection(
+    onAddPlaceClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.places_section).uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Card(
+            shape = StandardCardShape,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            SettingRow(
+                icon = Icons.Default.Place,
+                iconBg = MaterialTheme.colorScheme.primaryContainer,
+                iconTint = MaterialTheme.colorScheme.primary,
+                name = stringResource(R.string.add_place_title),
+                onClick = onAddPlaceClick
             )
         }
     }
@@ -750,6 +784,7 @@ private fun SettingsPreview() {
             onBackClick = {},
             onEditProfileClick = {},
             onSecurityClick = {},
+            onAddPlaceClick = {},
             onClearCache = {},
             onResetSettings = {},
             onSendSuggestions = {},

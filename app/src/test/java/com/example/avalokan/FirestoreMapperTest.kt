@@ -21,7 +21,6 @@
 
 package com.example.avalokan
 
-import com.example.avalokan.data.event.toEventItem
 import com.example.avalokan.data.firestore.asDoubleOrNull
 import com.example.avalokan.data.firestore.asStringList
 import com.example.avalokan.data.place.toPlaceItem
@@ -37,65 +36,6 @@ import org.junit.Test
  * be tested without a live Firestore instance.
  */
 class FirestoreMapperTest {
-
-    @Test
-    fun `event mapper uses safe defaults when fields are missing`() {
-        val event = toEventItem("missing") { null }
-
-        assertEquals("missing", event.id)
-        assertEquals("", event.title)
-        assertEquals("", event.description)
-        assertEquals("", event.meta)
-        assertEquals("", event.fee)
-        assertEquals("Join >", event.action)
-        assertEquals("CULTURAL", event.type)
-        assertEquals("", event.date)
-        assertNull(event.imageUrl)
-        assertFalse(event.featured)
-        assertEquals("", event.joinLink)
-        assertEquals("", event.eventKind)
-        assertEquals("", event.locality)
-        assertEquals("", event.ticketing)
-        assertEquals("", event.priceBasis)
-        assertEquals("", event.participation)
-        assertEquals("", event.format)
-        assertTrue(event.secondaryCategories.isEmpty())
-        assertTrue(event.tags.isEmpty())
-        assertEquals("", event.placeId)
-        assertEquals("", event.storyId)
-        assertTrue(event.relatedPlaceIds.isEmpty())
-        assertTrue(event.relatedEventIds.isEmpty())
-        assertEquals("", event.sourceLabel)
-        assertEquals("", event.sourceUrl)
-        assertEquals("", event.lastVerifiedAt)
-        assertEquals("", event.verificationStatus)
-    }
-
-    @Test
-    fun `event mapper falls back to onJoinClick when joinLink is missing`() {
-        val fields = mapOf(
-            "title" to "Indra Jatra",
-            "onJoinClick" to "https://example.com/join",
-        )
-
-        val event = toEventItem("indra-jatra") { fields[it] }
-
-        assertEquals("Indra Jatra", event.title)
-        assertEquals("https://example.com/join", event.joinLink)
-    }
-
-    @Test
-    fun `event mapper treats a blank image as absent and unknown fields safely`() {
-        val fields = mapOf<String, Any?>(
-            "imageUrl" to "   ",
-            "featured" to "true", // non-Boolean values must not become featured
-        )
-
-        val event = toEventItem("event") { fields[it] }
-
-        assertNull(event.imageUrl)
-        assertFalse(event.featured)
-    }
 
     @Test
     fun `place mapper uses safe defaults when fields are missing`() {
@@ -205,33 +145,6 @@ class FirestoreMapperTest {
     }
 
     @Test
-    fun `event mapper reads classification and links`() {
-        val fields = mapOf<String, Any?>(
-            "eventKind" to "FESTIVAL",
-            "locality" to "NATIONWIDE",
-            "ticketing" to "FREE",
-            "placeId" to "kathmandu-durbar",
-            "storyId" to "boudhanath",
-            "sourceLabel" to "Kathmandu Metropolitan City",
-            "sourceUrl" to "https://example.com/event-source",
-            "lastVerifiedAt" to "2026-09-20",
-            "verificationStatus" to "VERIFIED",
-        )
-
-        val event = toEventItem("indra-jatra") { fields[it] }
-
-        assertEquals("FESTIVAL", event.eventKind)
-        assertEquals("NATIONWIDE", event.locality)
-        assertEquals("FREE", event.ticketing)
-        assertEquals("kathmandu-durbar", event.placeId)
-        assertEquals("boudhanath", event.storyId)
-        assertEquals("Kathmandu Metropolitan City", event.sourceLabel)
-        assertEquals("https://example.com/event-source", event.sourceUrl)
-        assertEquals("2026-09-20", event.lastVerifiedAt)
-        assertEquals("VERIFIED", event.verificationStatus)
-    }
-
-    @Test
     fun `story mapper reads provenance and related places`() {
         val fields = mapOf<String, Any?>(
             "curator" to "Avalokan editorial desk",
@@ -286,7 +199,6 @@ class FirestoreMapperTest {
             "tags" to listOf("Buddhist Pilgrimage"),
             "locality" to "Kathmandu",
             "relatedPlaceIds" to listOf("swayambhunath-stupa"),
-            "relatedEventIds" to "buddha-jayanti",
         )
 
         val place = toPlaceItem("boudha-stupa") { fields[it] }
@@ -300,7 +212,6 @@ class FirestoreMapperTest {
         assertEquals(listOf("Buddhist Pilgrimage"), place.tags)
         assertEquals("Kathmandu", place.locality)
         assertEquals(listOf("swayambhunath-stupa"), place.relatedPlaceIds)
-        assertEquals(listOf("buddha-jayanti"), place.relatedEventIds)
     }
 
     @Test
@@ -327,51 +238,6 @@ class FirestoreMapperTest {
         assertTrue(place.typologies.contains("STUPA"))
         assertEquals("Kathmandu", place.locality)
         assertEquals("World Heritage", place.unescoStatus)
-    }
-
-    @Test
-    fun `event mapper prefers explicit classification over the legacy catalog`() {
-        val fields = mapOf<String, Any?>(
-            "eventKind" to "WORKSHOP",
-            "locality" to "LOCAL",
-            "ticketing" to "TICKETED",
-            "priceBasis" to "PER_PERSON",
-            "participation" to "REGISTRATION_REQUIRED",
-            "format" to "WORKSHOP",
-            "tags" to listOf("Pottery"),
-            "relatedEventIds" to listOf("tihar"),
-        )
-
-        // tihar has a catalog seed (FESTIVAL/NATIONWIDE/FREE); explicit fields win.
-        val event = toEventItem("tihar") { fields[it] }
-
-        assertEquals("WORKSHOP", event.eventKind)
-        assertEquals("LOCAL", event.locality)
-        assertEquals("TICKETED", event.ticketing)
-        assertEquals("PER_PERSON", event.priceBasis)
-        assertEquals("REGISTRATION_REQUIRED", event.participation)
-        assertEquals("WORKSHOP", event.format)
-        assertEquals(listOf("Pottery"), event.tags)
-        assertEquals(listOf("tihar"), event.relatedEventIds)
-    }
-
-    @Test
-    fun `event mapper falls back to the audited legacy catalog`() {
-        val event = toEventItem("tihar") { null }
-
-        assertEquals("FESTIVAL", event.eventKind)
-        assertEquals("NATIONWIDE", event.locality)
-        assertEquals("FREE", event.ticketing)
-        assertEquals("OPEN", event.participation)
-    }
-
-    @Test
-    fun `unknown document ids never receive a guessed event classification`() {
-        val event = toEventItem("event") { null }
-
-        assertEquals("", event.eventKind)
-        assertEquals("", event.locality)
-        assertEquals("", event.ticketing)
     }
 
     @Test

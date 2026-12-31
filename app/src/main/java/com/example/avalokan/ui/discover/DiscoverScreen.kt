@@ -97,7 +97,6 @@ import com.example.avalokan.ui.theme.discoverCategoryOnAccent
 @Composable
 fun DiscoverScreen(
     onPlaceClick: (String) -> Unit = {},
-    onExploreEventsClick: () -> Unit = {},
     viewModel: DiscoverViewModel = hiltViewModel()
 ) {
     val query by viewModel.query.collectAsState()
@@ -169,8 +168,7 @@ fun DiscoverScreen(
             onSuggestionSelect = { label ->
                 dismissKeyboard()
                 viewModel.onSuggestionSelect(label)
-            },
-            onExploreEventsClick = onExploreEventsClick
+            }
         )
     }
 }
@@ -198,8 +196,7 @@ private fun DiscoverContent(
     onRegionSelect: (String) -> Unit,
     recommended: List<Place>,
     onClearQuery: () -> Unit,
-    onSuggestionSelect: (String) -> Unit,
-    onExploreEventsClick: () -> Unit
+    onSuggestionSelect: (String) -> Unit
 ) {
     // No imePadding here: the search field sits at the top, so the IME never
     // covers it, and resizing the list would make content jump.
@@ -247,8 +244,7 @@ private fun DiscoverContent(
             onRegionSelect = onRegionSelect,
             recommended = recommended,
             onClearQuery = onClearQuery,
-            onSuggestionSelect = onSuggestionSelect,
-            onExploreEventsClick = onExploreEventsClick
+            onSuggestionSelect = onSuggestionSelect
         )
     }
 }
@@ -334,7 +330,6 @@ private fun Suggestions(
     recommended: List<Place>,
     onClearQuery: () -> Unit,
     onSuggestionSelect: (String) -> Unit,
-    onExploreEventsClick: () -> Unit,
     modifier: Modifier = Modifier
 ){
     val activeFilter = filters.getOrNull(selected) ?: filters.firstOrNull() ?: "All"
@@ -413,9 +408,7 @@ private fun Suggestions(
                 title = stringResource(R.string.load_places_error_title),
                 message = stringResource(R.string.load_places_error_message),
                 actionLabel = stringResource(R.string.retry),
-                onAction = onRetry,
-                secondaryActionLabel = stringResource(R.string.explore_events),
-                onSecondaryAction = onExploreEventsClick
+                onAction = onRetry
             )
 
             // The repository answered, and it has no places. That is an empty
@@ -423,9 +416,7 @@ private fun Suggestions(
             ContentState.Empty -> StateMessage(
                 icon = Icons.Default.ExploreOff,
                 title = stringResource(R.string.empty_places_title),
-                message = stringResource(R.string.empty_places_message),
-                actionLabel = stringResource(R.string.explore_events),
-                onAction = onExploreEventsClick
+                message = stringResource(R.string.empty_places_message)
             )
 
             is ContentState.Content -> when {
@@ -671,8 +662,7 @@ private fun DiscoverPreview(){
             onRegionSelect = {},
             recommended = emptyList(),
             onClearQuery = {},
-            onSuggestionSelect = {},
-            onExploreEventsClick = {}
+            onSuggestionSelect = {}
         )
     }
 }

@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +50,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.avalokan.R
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Story
 import com.example.avalokan.ui.common.ContentState
 import com.example.avalokan.ui.components.CircleIconButton
@@ -64,7 +62,6 @@ import com.example.avalokan.ui.theme.Spacing
 fun UpdatesScreen(
     onBackClick: () -> Unit = {},
     onStoryClick: (String) -> Unit = {},
-    onEventClick: (String) -> Unit = {},
     viewModel: UpdatesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.feedState.collectAsState()
@@ -112,13 +109,12 @@ fun UpdatesScreen(
             ContentState.Empty -> StateMessage(
                 icon = Icons.Default.Notifications,
                 title = "No updates yet",
-                message = "New stories and upcoming events will appear here as they are published.",
+                message = "New stories will appear here as they are published.",
             )
 
             is ContentState.Content -> UpdatesList(
                 feed = current.data,
                 onStoryClick = onStoryClick,
-                onEventClick = onEventClick,
             )
         }
     }
@@ -128,7 +124,6 @@ fun UpdatesScreen(
 private fun UpdatesList(
     feed: UpdatesFeed,
     onStoryClick: (String) -> Unit,
-    onEventClick: (String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -156,27 +151,6 @@ private fun UpdatesList(
                 )
             }
         }
-        if (feed.events.isNotEmpty()) {
-            item(key = "events-header") {
-                Text(
-                    text = "Upcoming events".uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            items(feed.events.size, key = { "event-${feed.events[it].id}" }) { index ->
-                val event = feed.events[index]
-                HeritageCard(
-                    title = event.title.ifBlank { "Untitled" },
-                    subtitle = event.meta.ifBlank { event.date.ifBlank { "Heritage event" } },
-                    badge = event.date.takeIf { it.isNotBlank() },
-                    imageUrl = event.imageUrl,
-                    imageHeight = 140.dp,
-                    cardContainer = true,
-                    onCardClick = { onEventClick(event.id) },
-                )
-            }
-        }
         item(key = "footer-space") { Spacer(Modifier.height(16.dp)) }
     }
 }
@@ -195,18 +169,8 @@ private fun UpdatesPreview() {
                         badge = "Cultural Insight",
                     )
                 ),
-                events = listOf(
-                    Event(
-                        id = "dashain",
-                        title = "Dashain Festival",
-                        description = "desc",
-                        meta = "Kathmandu • Cultural",
-                        date = "Oct 12, 2026",
-                    )
-                ),
             ),
             onStoryClick = {},
-            onEventClick = {},
         )
     }
 }

@@ -37,7 +37,6 @@ interface PreferencesStore {
     /** A `file://` URI inside app-private storage, never a `content://` picker URI. */
     val avatarLocalUri: Flow<String?>
     val savedPlaceIds: Flow<Set<String>>
-    val favoriteEventIds: Flow<Set<String>>
 
     /**
      * Places the user explicitly marked as visited. Empty by default; a place
@@ -62,7 +61,6 @@ interface PreferencesStore {
     suspend fun setThemeChoice(choice: String)
     suspend fun setAvatarLocalUri(uri: String?)
     suspend fun setSavedPlaceIds(ids: Set<String>)
-    suspend fun setFavoriteEventIds(ids: Set<String>)
     suspend fun setVisitedPlaceIds(ids: Set<String>)
     suspend fun setLikedStoryIds(ids: Set<String>)
     suspend fun setSavedStoryIds(ids: Set<String>)
@@ -77,7 +75,6 @@ interface PreferencesStore {
      */
     suspend fun applySyncedLibrary(
         savedPlaceIds: Set<String>,
-        favoriteEventIds: Set<String>,
         visitedPlaceIds: Set<String>,
         likedStoryIds: Set<String>,
         savedStoryIds: Set<String>,

@@ -22,6 +22,7 @@
 package com.example.avalokan.domain.repository
 
 import com.example.avalokan.domain.model.Place
+import com.example.avalokan.domain.model.UserPlaceDraft
 import kotlinx.coroutines.flow.Flow
 
 
@@ -30,6 +31,9 @@ interface PlaceRepository {
     fun observePlaces(): Flow<List<Place>>
     fun observePlace(id: String): Flow<Place?>
     suspend fun clearCache()
+
+    /** Persists a user-added place locally and returns the created record. */
+    suspend fun addUserPlace(draft: UserPlaceDraft): Place
 
     /** Forces a server fetch; snapshot listeners keep streaming afterwards. */
     suspend fun refresh()

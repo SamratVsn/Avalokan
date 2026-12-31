@@ -43,12 +43,11 @@ data class Story(
     val verificationStatus: String = "",
     // Places referenced by this story.
     val placeIds: List<String> = emptyList(),
-    // Editorial classification, independent from place/event categories.
+    // Editorial classification, independent from place categories.
     val primaryCategory: String = "",
     val secondaryCategories: List<String> = emptyList(),
     val typologies: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
-    val relatedEventIds: List<String> = emptyList(),
     // Only populated when a historical period is actually verified.
     val period: String = "",
 ) {

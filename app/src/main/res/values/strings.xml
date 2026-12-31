@@ -2,10 +2,8 @@
     <string name="app_name">Avalokan</string>
     <string name="home">Home</string>
     <string name="discover">Discover</string>
-    <string name="events">Events</string>
     <string name="profile">Profile</string>
     <string name="settings">Settings</string>
-    <string name="event_detail">Event Detail</string>
     <string name="place_detail">Place Detail</string>
     <string name="story_detail">Story Detail</string>
     <string name="namaste">Namaste</string>
@@ -17,11 +15,9 @@
     <string name="readStory">Read Story</string>
     <string name="historicalGems">Historical Gems</string>
     <string name="viewAll">View All</string>
-    <string name="exploreEB">Explore Events</string>
-    <string name="search">Search places, temples, events…</string>
+    <string name="search">Search places, temples, heritage…</string>
     <string name="savedPlaces">Saved Places</string>
     <string name="manage">See all</string>
-    <string name="favoriteEvents">Favorite Events</string>
     <string name="account">Account</string>
     <string name="editProfile">Edit Profile</string>
     <string name="security">Security</string>
@@ -49,15 +45,12 @@
     <string name="popular_now">More to explore</string>
     <string name="browse_all_places">Browse all places</string>
     <string name="show_all_places">Show all places</string>
-    <string name="explore_events">Explore events</string>
     <string name="explore_places">Explore places</string>
-    <string name="browse_events">Browse events</string>
     <string name="discover_places">Discover places</string>
     <string name="back">Back</string>
     <string name="share">Share</string>
     <string name="change_profile_photo">Change profile photo</string>
     <string name="rating_content_description">Rated %1$s out of 5</string>
-    <string name="event_coming_soon">Coming soon</string>
     <string name="edit_profile_photo_hint">Tap the badge to change your photo</string>
     <string name="display_name">Display name</string>
     <string name="bio">Bio</string>
@@ -107,10 +100,6 @@
     <string name="load_places_error_message">Your connection may be off. Reconnect and try again to explore heritage sites across Nepal.</string>
     <string name="empty_places_title">Nothing to explore yet</string>
     <string name="empty_places_message">Published heritage places will appear here as soon as they’re added.</string>
-    <string name="no_events_title">No events right now</string>
-    <string name="no_events_message">There’s nothing scheduled at the moment. Explore heritage places while you wait.</string>
-    <string name="load_events_error_title">We couldn’t load events</string>
-    <string name="load_events_error_message">Your connection may be off. Reconnect and try again to see events around Nepal.</string>
     <string name="load_story_error_title">We couldn’t load the story</string>
     <string name="load_story_error_message">Pull down to refresh and try again.</string>
 
@@ -125,8 +114,6 @@
 
     <string name="saved_places_empty">No saved places yet</string>
     <string name="saved_places_empty_hint">Tap the bookmark on any heritage site to keep it here.</string>
-    <string name="favorite_events_empty_title">No favorite events yet</string>
-    <string name="favorite_events_empty_hint">Tap the heart on any event to keep it here.</string>
     <string name="saved_stories">Saved Stories</string>
     <string name="visitedPlaces">Visited Places</string>
     <string name="visited_places_empty">No visited places yet</string>
@@ -146,7 +133,7 @@
     <string name="no_bio">No bio added yet.</string>
     <string name="profile_stat_visited">VISITED</string>
     <string name="profile_stat_saved">SAVED</string>
-    <string name="profile_stat_favorites">FAVORITES</string>
+    <string name="profile_stat_stories">STORIES</string>
     <string name="mark_as_visited">Mark as visited</string>
     <string name="marked_as_visited">Marked as visited</string>
     <string name="visited_removed">Removed from visited</string>
@@ -154,13 +141,6 @@
     <string name="no_story_content">No story content available.</string>
     <string name="no_story_title">No story available yet</string>
     <string name="no_story_summary">Check back soon for a featured heritage story.</string>
-    <string name="event_link_unavailable">Event link not available</string>
-    <string name="share_event">Share event</string>
-    <string name="event_date">Date</string>
-    <string name="event_location">Location</string>
-    <string name="event_type">Type</string>
-    <string name="event_save_favorite">Save to favorites</string>
-    <string name="event_remove_favorite">Remove from favorites</string>
 
     <!-- Place detail -->
     <string name="place_why_it_matters">Why it matters</string>
@@ -216,63 +196,6 @@
     <string name="badge_archaeological_site">Archaeological Site</string>
     <string name="badge_historic_monument">Historic Monument</string>
     <string name="badge_natural_heritage">Natural Heritage</string>
-
-    <!-- Event classification -->
-    <string name="event_kind_festival">Festival</string>
-    <string name="event_kind_religious_celebration">Religious Celebration</string>
-    <string name="event_kind_local_tradition">Local Tradition</string>
-    <string name="event_kind_cultural_performance">Cultural Performance</string>
-    <string name="event_kind_community_gathering">Community Gathering</string>
-    <string name="event_kind_workshop">Workshop</string>
-    <string name="event_kind_exhibition">Exhibition</string>
-    <string name="event_kind_food_culinary">Food &amp; Culinary</string>
-    <string name="event_kind_heritage_experience">Heritage Experience</string>
-    <string name="event_kind_technology">Technology &amp; Innovation</string>
-    <string name="event_kind_educational">Educational</string>
-    <string name="event_kind_other">Event</string>
-
-    <string name="scope_local">Local</string>
-    <string name="scope_regional">Regional</string>
-    <string name="scope_nationwide">Nationwide</string>
-    <string name="scope_unknown">Scope not recorded</string>
-
-    <string name="participation_open">Open to all</string>
-    <string name="participation_registration">Registration required</string>
-    <string name="participation_invitation">Invitation only</string>
-    <string name="participation_unknown">Participation not recorded</string>
-
-    <string name="about_festival">About the Festival</string>
-    <string name="about_celebration">About the Celebration</string>
-    <string name="about_workshop">About the Workshop</string>
-    <string name="about_exhibition">About the Exhibition</string>
-    <string name="about_gathering">About the Gathering</string>
-    <string name="about_conference">About the Conference</string>
-    <string name="about_event">About the Event</string>
-
-    <string name="price_entry">Entry</string>
-    <string name="price_ticket">Ticket price</string>
-    <string name="price_per_person">Price per person</string>
-    <string name="price_donation">Support</string>
-    <string name="price_free_value">Free</string>
-    <string name="price_donation_value">Donation based</string>
-
-    <string name="cta_book_tickets">Book Tickets</string>
-    <string name="cta_register">Register</string>
-    <string name="cta_visit_event_website">Visit Event Website</string>
-    <string name="cta_view_details">View details</string>
-    <string name="action_tickets">Tickets</string>
-    <string name="action_register">Register</string>
-    <string name="action_website">Website</string>
-
-    <string name="featured_festival">Featured Festival</string>
-    <string name="featured_celebration">Featured Celebration</string>
-    <string name="events_upcoming">Upcoming Events</string>
-    <string name="event_reach">Reach</string>
-    <string name="event_participation">Participation</string>
-    <string name="events_scope_nationwide_local">Nationwide &amp; local</string>
-    <string name="events_scope_local_regional">Local &amp; regional</string>
-    <string name="events_scope_across_nepal">Events across Nepal</string>
-
     <!-- Story editorial categories -->
     <string name="story_category_history">History &amp; Civilization</string>
     <string name="story_category_architecture">Architecture &amp; Heritage</string>
@@ -305,10 +228,10 @@
     <string name="distance_km_away">%1$s km away</string>
     <string name="distance_unknown">Distance unavailable</string>
     <string name="location_rationale_title">Find heritage around you</string>
-    <string name="location_rationale_message">Avalokan uses your location on this device only to calculate how far heritage places are from you. Your location is never uploaded to Firebase or saved.</string>
+    <string name="location_rationale_message">Avalokan uses your location on this device only to sort nearby heritage places and show your position on the map. Your location is never uploaded to Firebase or saved.</string>
     <string name="location_loading_message">Finding your location…</string>
     <string name="location_denied_title">Location access needed</string>
-    <string name="location_denied_message">Allow location access so Avalokan can sort heritage places by distance from you. You can keep browsing without it.</string>
+    <string name="location_denied_message">Allow location access so Avalokan can sort heritage places by distance and show you on the map. You can keep browsing without it.</string>
     <string name="location_permanently_denied_title">Location access is blocked</string>
     <string name="location_permanently_denied_message">Location permission is turned off for Avalokan. Open the app settings and allow location to see nearby heritage places.</string>
     <string name="location_services_disabled_title">Location services are off</string>
@@ -335,4 +258,37 @@
     <string name="third_party_notices">Third-party notices</string>
     <string name="close_action">Close</string>
     <string name="licence_about_line">Licensed under AGPL-3.0-or-later.</string>
-</resources>
+    <!-- Map -->
+    <string name="map">Map</string>
+    <string name="map_subtitle">Your location and nearby heritage pins across Nepal.</string>
+    <string name="map_attribution">© OpenFreeMap · © OpenMapTiles · Data from OpenStreetMap</string>
+    <string name="map_current_location">Show current location</string>
+    <string name="map_no_pins_title">No heritage pins in Nepal yet</string>
+    <string name="map_no_pins_message">Places with coordinates inside Nepal will appear here as pins. You can still browse all places.</string>
+    <string name="map_loading_message">Your location is only used on this device to place you on the map.</string>
+    <string name="map_view_place">View place</string>
+    <string name="map_added_by_you_unverified">Added by you · Unverified</string>
+
+    <!-- Add Places -->
+    <string name="places_section">Places</string>
+    <string name="add_place_title">Add Places</string>
+    <string name="add_place_subtitle">Add a heritage place you know. It stays on this device.</string>
+    <string name="add_place_name">Place name</string>
+    <string name="add_place_category">Category</string>
+    <string name="add_place_district">District</string>
+    <string name="add_place_province">Province (optional)</string>
+    <string name="add_place_locality">Locality (optional)</string>
+    <string name="add_place_latitude">Latitude</string>
+    <string name="add_place_longitude">Longitude</string>
+    <string name="add_place_description">Description (optional)</string>
+    <string name="add_place_significance">Why it matters (optional)</string>
+    <string name="add_place_save">Save place</string>
+    <string name="add_place_saving">Saving…</string>
+    <string name="add_place_save_failed">Couldn’t save this place. Try again.</string>
+    <string name="add_place_error_required">Required</string>
+    <string name="add_place_error_category">Choose a category</string>
+    <string name="add_place_error_latitude">Enter a latitude between -90 and 90</string>
+    <string name="add_place_error_longitude">Enter a longitude between -180 and 180</string>
+    <string name="add_place_provenance_note">Saved as “Added by you” and marked unverified — no rating or badge is added.</string>
+    <string name="place_added_by_you">Added by you</string>
+    <string name="place_unverified">Unverified — this place was added on this device, not checked by the editorial team.</string></resources>

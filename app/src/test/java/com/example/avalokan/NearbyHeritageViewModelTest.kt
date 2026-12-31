@@ -269,6 +269,7 @@ class NearbyHeritageViewModelTest {
             advanceUntilIdle()
             assertEquals(NearbyHeritageUiState.NoPlaces, awaitSettled())
         }
+        assertEquals(patanPoint, vm.currentLocation.value)
     }
 
     @Test

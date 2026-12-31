@@ -23,9 +23,7 @@ package com.example.avalokan.ui.updates
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Story
-import com.example.avalokan.domain.repository.EventRepository
 import com.example.avalokan.domain.repository.StoryRepository
 import com.example.avalokan.ui.common.ContentState
 import com.example.avalokan.ui.common.asItemContentState
@@ -35,33 +33,29 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** In-app updates feed built from cached editorial stories and events. */
+/** In-app updates feed built from cached editorial stories. */
 data class UpdatesFeed(
     val stories: List<Story> = emptyList(),
-    val events: List<Event> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = stories.isEmpty() && events.isEmpty()
+    val isEmpty: Boolean get() = stories.isEmpty()
 }
 
 @HiltViewModel
 class UpdatesViewModel @Inject constructor(
     private val storyRepository: StoryRepository,
-    private val eventRepository: EventRepository,
 ) : ViewModel() {
     private val reload = MutableStateFlow(0)
 
     val feedState: StateFlow<ContentState<UpdatesFeed>> = reload
         .flatMapLatest {
-            combine(
-                storyRepository.observeStories(),
-                eventRepository.observeEvents(),
-            ) { stories, events ->
-                UpdatesFeed(stories = stories, events = events).takeUnless { it.isEmpty }
-            }.asItemContentState()
+            storyRepository.observeStories()
+                .map { stories -> UpdatesFeed(stories = stories).takeUnless { it.isEmpty } }
+                .asItemContentState()
         }
         .stateIn(
             viewModelScope,
@@ -69,19 +63,14 @@ class UpdatesViewModel @Inject constructor(
             ContentState.Loading,
         )
 
-    /** Refreshes both sources from Firestore; cached content stays on screen on failure. */
+    /** Refreshes stories from Firestore; cached content stays on screen on failure. */
     fun retry() {
         reload.value += 1
         viewModelScope.launch {
             try {
                 storyRepository.refresh()
             } catch (_: Exception) {
-                // Room cache remains readable; the other source still refreshes.
-            }
-            try {
-                eventRepository.refresh()
-            } catch (_: Exception) {
-                // Same offline-safe behaviour for events.
+                // Room cache remains readable.
             }
         }
     }

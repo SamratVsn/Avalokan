@@ -23,6 +23,7 @@ package com.example.avalokan
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
+import com.example.avalokan.data.MIGRATION_10_11
 import com.example.avalokan.data.MIGRATION_9_10
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -178,5 +179,24 @@ class AvalokanMigrationTest {
     fun `migration targets exactly version 9 to 10`() {
         assertEquals(9, MIGRATION_9_10.startVersion)
         assertEquals(10, MIGRATION_9_10.endVersion)
+    }
+
+    private fun migrate10To11(): List<String> {
+        val connection = RecordingConnection()
+        runBlocking { MIGRATION_10_11.migrate(connection) }
+        return connection.statements
+    }
+
+    @Test
+    fun `migration 10 to 11 drops only the retired events table`() {
+        val statements = migrate10To11()
+
+        assertEquals(listOf("DROP TABLE IF EXISTS events"), statements)
+    }
+
+    @Test
+    fun `migration targets exactly version 10 to 11`() {
+        assertEquals(10, MIGRATION_10_11.startVersion)
+        assertEquals(11, MIGRATION_10_11.endVersion)
     }
 }

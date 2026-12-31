@@ -125,27 +125,6 @@ fun SmallPlaceCardSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-/** Matches one upcoming-event row: thumbnail, title, place. */
-@Composable
-fun EventRowSkeleton(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SkeletonBlock(
-            modifier = Modifier.size(56.dp),
-            shape = RoundedCornerShape(16.dp)
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            SkeletonBlock(Modifier.fillMaxWidth(0.7f).height(14.dp))
-            SkeletonBlock(Modifier.fillMaxWidth(0.45f).height(10.dp))
-        }
-    }
-}
 
 /** Skeleton for the Discover list, replacing the old "couldn't load" flash. */
 @Composable
@@ -182,25 +161,6 @@ fun HomeLoadingState(modifier: Modifier = Modifier) {
                 repeat(2) {
                     SmallPlaceCardSkeleton()
                 }
-            }
-        }
-    }
-}
-
-/** Skeleton for the Events screen: featured card plus upcoming rows. */
-@Composable
-fun EventsLoadingState(modifier: Modifier = Modifier) {
-    SkeletonHost {
-        Column(
-            modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
-            SkeletonBlock(
-                modifier = Modifier.fillMaxWidth().height(170.dp),
-                shape = RoundedCornerShape(32.dp)
-            )
-            repeat(3) {
-                EventRowSkeleton()
             }
         }
     }

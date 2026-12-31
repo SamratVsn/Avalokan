@@ -47,6 +47,5 @@ internal fun StoryItem.toDomain(): Story = Story(
     secondaryCategories = secondaryCategories,
     typologies = typologies,
     tags = tags,
-    relatedEventIds = relatedEventIds,
     period = period,
 )

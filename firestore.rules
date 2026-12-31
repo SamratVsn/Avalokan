@@ -24,6 +24,7 @@ service cloud.firestore {
         'avatarUrl',
         'updatedAt',
         'savedPlaceIds',
+        // Legacy field kept so existing user documents still pass hasOnly.
         'favoriteEventIds',
         'visitedPlaceIds',
         'likedStoryIds',
@@ -33,11 +34,6 @@ service cloud.firestore {
     }
 
     match /places/{placeId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    match /events/{eventId} {
       allow read: if true;
       allow write: if false;
     }

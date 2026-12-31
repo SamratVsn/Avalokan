@@ -55,25 +55,21 @@ class UpdatesViewModelTest {
     }
 
     @Test
-    fun `updates combine cached stories and events`() = runTest {
-        val vm = UpdatesViewModel(FakeStoryRepository(), FakeEventRepository())
+    fun `updates show cached stories`() = runTest {
+        val vm = UpdatesViewModel(FakeStoryRepository())
         vm.feedState.test {
             assertEquals(ContentState.Loading, awaitItem())
             val content = awaitItem()
             assertTrue(content is ContentState.Content)
             val feed = (content as ContentState.Content).data
             assertEquals(listOf("boudhanath"), feed.stories.map { it.id })
-            assertEquals(listOf("dashain-festival", "heritage-walk"), feed.events.map { it.id })
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
     fun `an empty catalogue becomes empty after the loading window`() = runTest {
-        val vm = UpdatesViewModel(
-            FakeStoryRepository(stories = emptyList()),
-            FakeEventRepository(events = emptyList()),
-        )
+        val vm = UpdatesViewModel(FakeStoryRepository(stories = emptyList()))
         vm.feedState.test {
             assertEquals(ContentState.Loading, awaitItem())
             expectNoEvents()
@@ -87,7 +83,6 @@ class UpdatesViewModelTest {
     fun `a failing source becomes an error`() = runTest {
         val vm = UpdatesViewModel(
             FakeStoryRepository(storiesFlow = flow { throw java.io.IOException("offline") }),
-            FakeEventRepository(),
         )
         vm.feedState.test {
             assertEquals(ContentState.Loading, awaitItem())

@@ -37,6 +37,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -71,6 +72,15 @@ class NearbyHeritageViewModel @Inject constructor(
     private val locationStatus = MutableStateFlow<LocationStatus>(
         LocationStatus.PermissionNotRequested
     )
+
+    /**
+     * Last location fix, kept even when the UI state moves to loading, an error,
+     * or [NearbyHeritageUiState.NoPlaces]. The map uses it to keep showing the
+     * user's marker and to recenter on demand.
+     */
+    private val lastLocation = MutableStateFlow<GeoPoint?>(null)
+    val currentLocation: StateFlow<GeoPoint?> = lastLocation.asStateFlow()
+
     private val selectedCategory = MutableStateFlow<String?>(null)
     private val radiusKm = MutableStateFlow<Int?>(null)
 
@@ -185,7 +195,10 @@ class NearbyHeritageViewModel @Inject constructor(
         locationStatus.value = LocationStatus.Loading
         locationJob = viewModelScope.launch {
             locationStatus.value = when (val result = locationRepository.getCurrentLocation()) {
-                is LocationResult.Success -> LocationStatus.Available(result.coordinates)
+                is LocationResult.Success -> {
+                    lastLocation.value = result.coordinates
+                    LocationStatus.Available(result.coordinates)
+                }
                 LocationResult.PermissionDenied -> {
                     hasPermission = false
                     LocationStatus.PermissionDenied

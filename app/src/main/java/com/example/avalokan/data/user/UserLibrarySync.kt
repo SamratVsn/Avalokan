@@ -52,10 +52,9 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** The five user-curated collections kept locally and mirrored to Firestore. */
+/** The four user-curated collections kept locally and mirrored to Firestore. */
 data class UserLibrary(
     val savedPlaceIds: Set<String> = emptySet(),
-    val favoriteEventIds: Set<String> = emptySet(),
     val visitedPlaceIds: Set<String> = emptySet(),
     val likedStoryIds: Set<String> = emptySet(),
     val savedStoryIds: Set<String> = emptySet(),
@@ -63,7 +62,6 @@ data class UserLibrary(
 ) {
     val isEmpty: Boolean
         get() = savedPlaceIds.isEmpty() &&
-            favoriteEventIds.isEmpty() &&
             visitedPlaceIds.isEmpty() &&
             likedStoryIds.isEmpty() &&
             savedStoryIds.isEmpty()
@@ -71,7 +69,6 @@ data class UserLibrary(
     /** Content equality that ignores the sync timestamp. */
     fun sameCollections(other: UserLibrary): Boolean =
         savedPlaceIds == other.savedPlaceIds &&
-            favoriteEventIds == other.favoriteEventIds &&
             visitedPlaceIds == other.visitedPlaceIds &&
             likedStoryIds == other.likedStoryIds &&
             savedStoryIds == other.savedStoryIds
@@ -87,7 +84,6 @@ data class UserLibrary(
          */
         fun fromField(field: (String) -> Any?): UserLibrary = UserLibrary(
             savedPlaceIds = parseIds(field("savedPlaceIds")),
-            favoriteEventIds = parseIds(field("favoriteEventIds")),
             visitedPlaceIds = parseIds(field("visitedPlaceIds")),
             likedStoryIds = parseIds(field("likedStoryIds")),
             savedStoryIds = parseIds(field("savedStoryIds")),
@@ -98,7 +94,6 @@ data class UserLibrary(
     /** Firestore merge payload. IDs are sorted so writes stay deterministic. */
     fun toFirestoreMap(): Map<String, Any> = mapOf(
         "savedPlaceIds" to savedPlaceIds.sorted(),
-        "favoriteEventIds" to favoriteEventIds.sorted(),
         "visitedPlaceIds" to visitedPlaceIds.sorted(),
         "likedStoryIds" to likedStoryIds.sorted(),
         "savedStoryIds" to savedStoryIds.sorted(),
@@ -108,7 +103,6 @@ data class UserLibrary(
 
 private data class UserLibraryCollections(
     val savedPlaceIds: Set<String>,
-    val favoriteEventIds: Set<String>,
     val visitedPlaceIds: Set<String>,
     val likedStoryIds: Set<String>,
     val savedStoryIds: Set<String>,
@@ -148,7 +142,6 @@ fun decideLibrarySync(local: UserLibrary, remote: UserLibrary?): LibrarySyncActi
 fun mergeUserLibraries(local: UserLibrary, remote: UserLibrary, now: Long): UserLibrary =
     UserLibrary(
         savedPlaceIds = local.savedPlaceIds + remote.savedPlaceIds,
-        favoriteEventIds = local.favoriteEventIds + remote.favoriteEventIds,
         visitedPlaceIds = local.visitedPlaceIds + remote.visitedPlaceIds,
         likedStoryIds = local.likedStoryIds + remote.likedStoryIds,
         savedStoryIds = local.savedStoryIds + remote.savedStoryIds,
@@ -218,16 +211,15 @@ class UserLibrarySync @Inject constructor(
         var hasAuthoritativeRemote = false
         var mergedGuestClaim = false
 
-        // combine() has typed overloads only up to five flows; group the five
+        // combine() has typed overloads only up to five flows; group the four
         // collections first so the timestamp is read in one atomic snapshot.
         fun collectionsFlow(): Flow<UserLibraryCollections> = combine(
             preferences.savedPlaceIds,
-            preferences.favoriteEventIds,
             preferences.visitedPlaceIds,
             preferences.likedStoryIds,
             preferences.savedStoryIds,
-        ) { saved, favorites, visited, likedStories, savedStories ->
-            UserLibraryCollections(saved, favorites, visited, likedStories, savedStories)
+        ) { saved, visited, likedStories, savedStories ->
+            UserLibraryCollections(saved, visited, likedStories, savedStories)
         }
 
         fun localLibraryFlow(): Flow<UserLibrary> = combine(
@@ -236,7 +228,6 @@ class UserLibrarySync @Inject constructor(
         ) { collections, updatedAt ->
             UserLibrary(
                 savedPlaceIds = collections.savedPlaceIds,
-                favoriteEventIds = collections.favoriteEventIds,
                 visitedPlaceIds = collections.visitedPlaceIds,
                 likedStoryIds = collections.likedStoryIds,
                 savedStoryIds = collections.savedStoryIds,
@@ -263,7 +254,6 @@ class UserLibrarySync @Inject constructor(
                 if (push(uid, merged)) {
                     preferences.applySyncedLibrary(
                         savedPlaceIds = merged.savedPlaceIds,
-                        favoriteEventIds = merged.favoriteEventIds,
                         visitedPlaceIds = merged.visitedPlaceIds,
                         likedStoryIds = merged.likedStoryIds,
                         savedStoryIds = merged.savedStoryIds,
@@ -292,7 +282,6 @@ class UserLibrarySync @Inject constructor(
                     val incoming = remote ?: return
                     preferences.applySyncedLibrary(
                         savedPlaceIds = incoming.savedPlaceIds,
-                        favoriteEventIds = incoming.favoriteEventIds,
                         visitedPlaceIds = incoming.visitedPlaceIds,
                         likedStoryIds = incoming.likedStoryIds,
                         savedStoryIds = incoming.savedStoryIds,
@@ -312,7 +301,6 @@ class UserLibrarySync @Inject constructor(
                         if (toPush != local) {
                             preferences.applySyncedLibrary(
                                 savedPlaceIds = toPush.savedPlaceIds,
-                                favoriteEventIds = toPush.favoriteEventIds,
                                 visitedPlaceIds = toPush.visitedPlaceIds,
                                 likedStoryIds = toPush.likedStoryIds,
                                 savedStoryIds = toPush.savedStoryIds,

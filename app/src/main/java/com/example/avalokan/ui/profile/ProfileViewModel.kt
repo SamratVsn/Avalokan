@@ -27,10 +27,8 @@ import com.example.avalokan.data.local.AvatarStore
 import com.example.avalokan.data.local.PreferencesStore
 import com.example.avalokan.data.user.UserProfile
 import com.example.avalokan.data.user.UserRepository
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
-import com.example.avalokan.domain.repository.EventRepository
 import com.example.avalokan.domain.repository.PlaceRepository
 import com.example.avalokan.domain.repository.StoryRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -54,7 +52,7 @@ import javax.inject.Inject
 data class ProfileStats(
     val visited: Int = 0,
     val saved: Int = 0,
-    val favorites: Int = 0
+    val stories: Int = 0
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,7 +60,6 @@ data class ProfileStats(
 class ProfileViewModel @Inject constructor(
     private val userPreferences: PreferencesStore,
     placeRepository: PlaceRepository,
-    eventRepository: EventRepository,
     storyRepository: StoryRepository,
     private val userRepository: UserRepository,
     private val avatarStore: AvatarStore,
@@ -144,13 +141,6 @@ class ProfileViewModel @Inject constructor(
         ids.reversed().mapNotNull { byId[it] }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val favoriteEvents: StateFlow<List<Event>> = combine(
-        eventRepository.observeEvents(),
-        userPreferences.favoriteEventIds
-    ) { remote, ids ->
-        ids.mapNotNull { id -> remote.find { it.id == id } }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     /** Saved stories that still exist, most recently saved first. */
     val savedStories: StateFlow<List<Story>> = combine(
         storyRepository.observeStories(),
@@ -173,16 +163,16 @@ class ProfileViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
-     * Derived from [visitedPlaces], [savedPlaces] and [favoriteEvents] so every
+     * Derived from [visitedPlaces], [savedPlaces] and [savedStories] so every
      * counter matches the lists shown below it.
      */
     val stats: StateFlow<ProfileStats> = combine(
-        visitedPlaces, savedPlaces, favoriteEvents
-    ) { visited, places, events ->
+        visitedPlaces, savedPlaces, savedStories
+    ) { visited, places, stories ->
         ProfileStats(
             visited = visited.size,
             saved = places.size,
-            favorites = events.size
+            stories = stories.size
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileStats())
 

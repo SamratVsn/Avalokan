@@ -24,8 +24,6 @@ package com.example.avalokan.data
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
-import com.example.avalokan.data.event.EventDao
-import com.example.avalokan.data.event.EventItem
 import com.example.avalokan.data.place.PlaceDao
 import com.example.avalokan.data.place.PlaceItem
 import com.example.avalokan.data.story.StoryDao
@@ -44,12 +42,11 @@ import com.example.avalokan.data.story.StoryItem
  */
 @ColumnTypeConverters(Converters::class)
 @Database(
-    entities = [PlaceItem::class, EventItem::class, StoryItem::class],
-    version = 10,
+    entities = [PlaceItem::class, StoryItem::class],
+    version = 11,
     exportSchema = true,
 )
 abstract class AvalokanDatabase : RoomDatabase() {
     abstract fun placeDao(): PlaceDao
-    abstract fun eventDao(): EventDao
     abstract fun storyDao(): StoryDao
 }

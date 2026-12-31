@@ -9,7 +9,8 @@ their own licences and terms. This file records them. It does not relicense any
 third-party component, and nothing here claims authorship of third-party work.
 
 The inventory below was compiled from the resolved `releaseRuntimeClasspath`
-and the tracked repository contents on 2026-11-15. Dependency versions are those
+and the tracked repository contents on 2026-11-15 and updated for the map
+dependency on 2026-12-31. Dependency versions are those
 Gradle actually resolves, which can differ from the versions requested in
 `gradle/libs.versions.toml`.
 
@@ -38,6 +39,12 @@ Versions are the resolved versions at the time of writing.
 | AndroidX Hilt Navigation Compose | 1.2.0 | Apache-2.0 |
 | Dagger / Hilt | 2.60.1 | Apache-2.0 |
 | Coil Compose | 2.6.0 | Apache-2.0 |
+| MapLibre Native Android (`org.maplibre.gl:android-sdk-opengl`) | 13.9.0 | BSD-2-Clause |
+| MapLibre Android Turf / GeoJSON utilities (`android-sdk-turf`, `android-sdk-geojson`) | 6.0.1 | Apache-2.0 |
+| MapLibre Android Gestures (`maplibre-android-gestures`) | 0.0.4 | BSD-2-Clause |
+| Timber (transitive, via MapLibre) | 5.0.1 | Apache-2.0 |
+| AndroidX Fragment / Interpolator (transitive, via MapLibre) | 1.8.9 / 1.0.0 | Apache-2.0 |
+| JetBrains annotations (transitive) | 23.0.0 | Apache-2.0 |
 | Accompanist Drawable Painter (transitive, via Coil) | 0.32.0 | Apache-2.0 |
 | OkHttp / Okio (transitive) | 4.12.0 / 3.8.0 | Apache-2.0 |
 | gRPC (transitive) | 1.62.2 | Apache-2.0 |
@@ -65,6 +72,24 @@ Versions are the resolved versions at the time of writing.
 Licence identifiers follow the names published in each artefact's metadata or
 the project's own documentation. "Android Software Development Kit License" and
 the Play/Firebase terms are proprietary Google terms, not open-source licences.
+
+## Map data and tiles
+
+The Map screen uses MapLibre Native Android with a bundled lightweight vector
+style adapted from the OpenFreeMap Liberty style (`https://tiles.openfreemap.org/styles/liberty`),
+drawing OpenMapTiles-schema vector tiles from OpenFreeMap:
+
+- **OpenFreeMap** public tile service: https://openfreemap.org/terms/ (free to
+  use, attribution required, no API key; normal online map use)
+- **OpenMapTiles** map schema and styling: https://www.openmaptiles.org/
+- **Map data** © OpenStreetMap contributors, available under the Open Database
+  License (ODbL 1.0): https://www.openstreetmap.org/copyright
+
+The bundled style keeps base geography, roads, water, buildings, boundaries,
+and place names, and omits third-party POI layers such as schools, shops,
+hospitals, and transit stops. Tiles, TileJSON, glyphs, and fonts are fetched at
+runtime and are not bundled in the APK. The Map screen shows the OpenFreeMap,
+OpenMapTiles, and OpenStreetMap attribution on the map.
 
 ## Build and test tooling (not shipped to users)
 

@@ -62,7 +62,6 @@ data class Place(
     val tags: List<String> = emptyList(),
     val locality: String = "",
     val relatedPlaceIds: List<String> = emptyList(),
-    val relatedEventIds: List<String> = emptyList(),
     // Provenance. Blank means "not recorded", never "verified".
     val sourceLabel: String = "",
     val sourceUrl: String = "",
@@ -78,6 +77,11 @@ data class Place(
 
     val hasProvenance: Boolean
         get() = hasSource || lastVerifiedAt.isNotBlank()
+
+    /** True when this place was created on-device by the user, not curated. */
+    val isAddedByYou: Boolean
+        get() = sourceLabel.trim().equals(ADDED_BY_YOU_SOURCE, ignoreCase = true) &&
+            verificationStatus.trim().equals("UNVERIFIED", ignoreCase = true)
 
     val isMarkedOutdated: Boolean
         get() = verificationStatus.trim().equals("OUTDATED", ignoreCase = true)
@@ -209,6 +213,11 @@ data class Place(
     val isUnescoListed: Boolean
         get() = unescoStatus.contains("world heritage", ignoreCase = true) ||
             tags.any { it.contains("UNESCO", ignoreCase = true) }
+
+    companion object {
+        const val ADDED_BY_YOU_SOURCE = "Added by you"
+        const val UNVERIFIED_STATUS = "UNVERIFIED"
+    }
 }
 
 /**

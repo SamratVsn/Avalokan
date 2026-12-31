@@ -23,14 +23,15 @@ package com.example.avalokan
 
 import com.example.avalokan.data.local.AvatarStore
 import com.example.avalokan.data.local.PreferencesStore
+import com.example.avalokan.data.local.UserPlaceStore
 import com.example.avalokan.data.user.UserProfile
 import com.example.avalokan.data.user.UserRepository
 import com.example.avalokan.domain.location.GeoPoint
 import com.example.avalokan.domain.location.LocationResult
-import com.example.avalokan.domain.model.Event
 import com.example.avalokan.domain.model.Place
 import com.example.avalokan.domain.model.Story
-import com.example.avalokan.domain.repository.EventRepository
+import com.example.avalokan.domain.model.UserPlaceDraft
+import com.example.avalokan.domain.model.toPlace
 import com.example.avalokan.domain.repository.LocationRepository
 import com.example.avalokan.domain.repository.PlaceRepository
 import com.example.avalokan.domain.repository.StoryRepository
@@ -63,23 +64,6 @@ internal val TestPlaces = listOf(
     )
 )
 
-internal val TestEvents = listOf(
-    Event(
-        id = "dashain-festival",
-        title = "Dashain Festival",
-        description = "desc",
-        meta = "Kathmandu • Cultural",
-        date = "Oct 12, 2026"
-    ),
-    Event(
-        id = "heritage-walk",
-        title = "Heritage Walk",
-        description = "desc",
-        meta = "Bhaktapur • Tour",
-        date = "Nov 3, 2026"
-    )
-)
-
 internal val TestStories = listOf(
     Story(
         id = "boudhanath",
@@ -89,31 +73,42 @@ internal val TestStories = listOf(
     )
 )
 
-internal class FakeEventRepository(
-    private val events: List<Event> = TestEvents,
-    private val eventsFlow: Flow<List<Event>> = flowOf(events),
-    private val eventFlow: Flow<Event?>? = null,
-) : EventRepository {
-    override fun observeEvents(): Flow<List<Event>> = eventsFlow
-    override fun observeEvent(id: String): Flow<Event?> =
-        eventFlow ?: flowOf(events.find { it.id == id })
-
-    override suspend fun clearCache() = Unit
-    override suspend fun refresh() = Unit
-}
-
 internal class FakePlaceRepository(
     private val places: List<Place> = TestPlaces,
     private val placesFlow: Flow<List<Place>> = flowOf(places),
     private val placeFlow: Flow<Place?>? = null,
+    private val addFailure: Exception? = null,
+    private val addId: () -> String = { "user-place-1" },
 ) : PlaceRepository {
+    val addedDrafts = mutableListOf<UserPlaceDraft>()
+
     override fun observePlaces(): Flow<List<Place>> = placesFlow
     override fun observePlace(id: String): Flow<Place?> =
         placeFlow ?: flowOf(places.find { it.id == id })
 
+    override suspend fun addUserPlace(draft: UserPlaceDraft): Place {
+        addFailure?.let { throw it }
+        addedDrafts += draft
+        return draft.toPlace(addId())
+    }
+
     override suspend fun clearCache() = Unit
 
     override suspend fun refresh() = Unit
+}
+
+internal class FakeUserPlaceStore(
+    initial: List<Place> = emptyList(),
+) : UserPlaceStore {
+    private val state = MutableStateFlow(initial)
+    val added = mutableListOf<Place>()
+
+    override val places: Flow<List<Place>> = state
+
+    override suspend fun add(place: Place) {
+        added += place
+        state.value = state.value.filterNot { it.id == place.id } + place
+    }
 }
 
 internal class FakeStoryRepository(
@@ -148,7 +143,6 @@ internal class FakeLocationRepository(
 
 internal class FakePreferencesStore : PreferencesStore {
     private val saved = MutableStateFlow(emptySet<String>())
-    private val favorites = MutableStateFlow(emptySet<String>())
     private val visited = MutableStateFlow(emptySet<String>())
     private val likedStories = MutableStateFlow(emptySet<String>())
     private val savedStories = MutableStateFlow(emptySet<String>())
@@ -160,7 +154,6 @@ internal class FakePreferencesStore : PreferencesStore {
     override val themeChoice: Flow<String> = flowOf(PreferencesStore.THEME_SYSTEM)
     override val avatarLocalUri: Flow<String?> = avatar
     override val savedPlaceIds: Flow<Set<String>> = saved
-    override val favoriteEventIds: Flow<Set<String>> = favorites
     override val visitedPlaceIds: Flow<Set<String>> = visited
     override val likedStoryIds: Flow<Set<String>> = likedStories
     override val savedStoryIds: Flow<Set<String>> = savedStories
@@ -180,11 +173,6 @@ internal class FakePreferencesStore : PreferencesStore {
 
     override suspend fun setSavedPlaceIds(ids: Set<String>) {
         saved.value = ids
-        bumpTimestamp()
-    }
-
-    override suspend fun setFavoriteEventIds(ids: Set<String>) {
-        favorites.value = ids
         bumpTimestamp()
     }
 
@@ -209,7 +197,6 @@ internal class FakePreferencesStore : PreferencesStore {
 
     override suspend fun applySyncedLibrary(
         savedPlaceIds: Set<String>,
-        favoriteEventIds: Set<String>,
         visitedPlaceIds: Set<String>,
         likedStoryIds: Set<String>,
         savedStoryIds: Set<String>,
@@ -217,7 +204,6 @@ internal class FakePreferencesStore : PreferencesStore {
         ownerUid: String,
     ) {
         saved.value = savedPlaceIds
-        favorites.value = favoriteEventIds
         visited.value = visitedPlaceIds
         likedStories.value = likedStoryIds
         savedStories.value = savedStoryIds
@@ -227,7 +213,6 @@ internal class FakePreferencesStore : PreferencesStore {
 
     override suspend fun clearLibrary() {
         saved.value = emptySet()
-        favorites.value = emptySet()
         visited.value = emptySet()
         likedStories.value = emptySet()
         savedStories.value = emptySet()

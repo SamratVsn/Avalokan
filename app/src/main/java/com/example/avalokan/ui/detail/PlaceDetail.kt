@@ -452,6 +452,21 @@ private fun PlaceDetailContent(
                     }
                 }
 
+                // User-added places are unverified, so they never reach the
+                // verified-only practical block. Their provenance still needs
+                // to be visible and honest.
+                if (place.isAddedByYou) {
+                    item {
+                        DetailSection(title = stringResource(R.string.place_added_by_you)) {
+                            Text(
+                                text = stringResource(R.string.place_unverified),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
                 if (showPracticalInfo) {
                     item {
                         DetailSection(

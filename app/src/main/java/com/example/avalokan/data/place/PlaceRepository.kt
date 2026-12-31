@@ -26,15 +26,31 @@ import com.example.avalokan.data.firestore.FirestoreCachedCollection
 import com.example.avalokan.data.firestore.asDoubleOrNull
 import com.example.avalokan.data.firestore.asStringList
 import com.example.avalokan.data.firestore.asText
+import com.example.avalokan.data.local.UserPlaceStore
 import com.example.avalokan.domain.model.Place
+import com.example.avalokan.domain.model.UserPlaceDraft
+import com.example.avalokan.domain.model.toPlace
 import com.example.avalokan.domain.repository.PlaceRepository
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import java.util.UUID
 import javax.inject.Inject
 
 private const val PLACES_COLLECTION = "places"
+
+/**
+ * Appends device-local user places to the curated collection, keeping curated
+ * order and letting a local place win if an id ever collides. Kept pure so the
+ * merge is unit-testable without Firestore.
+ */
+internal fun mergePlaces(remote: List<Place>, local: List<Place>): List<Place> {
+    if (local.isEmpty()) return remote
+    val localIds = local.mapTo(HashSet()) { it.id }
+    return remote.filterNot { it.id in localIds } + local
+}
 
 /**
  * Pure mapping step, kept separate from [DocumentSnapshot] so missing-field
@@ -74,7 +90,6 @@ internal fun toPlaceItem(id: String, field: (String) -> Any?): PlaceItem {
         tags = field("tags").asStringList().ifEmpty { seed?.tags.orEmpty() },
         locality = field("locality").asText().ifBlank { seed?.locality.orEmpty() },
         relatedPlaceIds = field("relatedPlaceIds").asStringList(),
-        relatedEventIds = field("relatedEventIds").asStringList(),
         sourceLabel = field("sourceLabel").asText(),
         sourceUrl = field("sourceUrl").asText(),
         lastVerifiedAt = field("lastVerifiedAt").asText(),
@@ -86,7 +101,8 @@ private fun DocumentSnapshot.toPlaceItem() = toPlaceItem(id) { get(it) }
 
 class FirestorePlaceRepository @Inject constructor(
     firestore: FirebaseFirestore,
-    placeDao: PlaceDao
+    placeDao: PlaceDao,
+    private val userPlaceStore: UserPlaceStore,
 ) : PlaceRepository {
     private val collection = FirestoreCachedCollection(
         firestore = firestore,
@@ -100,11 +116,21 @@ class FirestorePlaceRepository @Inject constructor(
         mapper = { it.toPlaceItem() }
     )
 
-    override fun observePlaces(): Flow<List<Place>> = collection.observeAll()
-        .map { items -> items.map { it.toDomain() } }
+    override fun observePlaces(): Flow<List<Place>> = combine(
+        collection.observeAll().map { items -> items.map { it.toDomain() } },
+        userPlaceStore.places,
+    ) { remote, local -> mergePlaces(remote, local) }
 
-    override fun observePlace(id: String): Flow<Place?> = collection.observeById(id)
-        .map { it?.toDomain() }
+    override fun observePlace(id: String): Flow<Place?> = combine(
+        collection.observeById(id).map { it?.toDomain() },
+        userPlaceStore.places,
+    ) { remote, local -> local.firstOrNull { it.id == id } ?: remote }
+
+    override suspend fun addUserPlace(draft: UserPlaceDraft): Place {
+        val place = draft.toPlace("user-${UUID.randomUUID()}")
+        userPlaceStore.add(place)
+        return place
+    }
 
     override suspend fun refresh() = collection.refresh()
     override suspend fun clearCache() = collection.clearCache()

@@ -62,21 +62,21 @@ sealed class BottomNavItem(
 ){
     object Home: BottomNavItem(NavDestination.Home, R.drawable.home)
     object Discover : BottomNavItem(NavDestination.Discover, R.drawable.discover)
-    object Events : BottomNavItem(NavDestination.Events, R.drawable.event)
+    object Map : BottomNavItem(NavDestination.Map, R.drawable.map)
     object Profile : BottomNavItem(NavDestination.Profile, R.drawable.profile)
 }
 
 val bottomNavItems = listOf(
     BottomNavItem.Home,
     BottomNavItem.Discover,
-    BottomNavItem.Events,
+    BottomNavItem.Map,
     BottomNavItem.Profile
 )
 
 /**
- * Single doorway for every tab switch (bottom bar AND in-screen buttons like
- * Home's "Explore Events"). Same options everywhere means the backstack always
- * looks like [home] + [current tab], so tab taps and system back behave.
+ * Single doorway for every tab switch (bottom bar AND in-screen buttons).
+ * Same options everywhere means the backstack always looks like
+ * [home] + [current tab], so tab taps and system back behave.
  */
 fun NavHostController.navigateTab(route: String) {
     navigate(route) {

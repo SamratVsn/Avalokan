@@ -24,12 +24,13 @@ package com.example.avalokan.data.di
 import android.content.Context
 import androidx.room3.Room
 import com.example.avalokan.data.AvalokanDatabase
+import com.example.avalokan.data.MIGRATION_10_11
 import com.example.avalokan.data.MIGRATION_9_10
-import com.example.avalokan.data.event.EventDao
-import com.example.avalokan.data.event.FirestoreEventRepository
 import com.example.avalokan.data.local.AvatarStore
 import com.example.avalokan.data.local.LocalAvatarStore
+import com.example.avalokan.data.local.LocalUserPlaceStore
 import com.example.avalokan.data.local.PreferencesStore
+import com.example.avalokan.data.local.UserPlaceStore
 import com.example.avalokan.data.local.UserPreferences
 import com.example.avalokan.data.location.DefaultLocationRepository
 import com.example.avalokan.data.location.FusedLocationProvider
@@ -39,7 +40,6 @@ import com.example.avalokan.data.story.FirestoreStoryRepository
 import com.example.avalokan.data.story.StoryDao
 import com.example.avalokan.data.user.FirestoreUserRepository
 import com.example.avalokan.data.user.UserRepository
-import com.example.avalokan.domain.repository.EventRepository
 import com.example.avalokan.domain.repository.LocationProvider
 import com.example.avalokan.domain.repository.LocationRepository
 import com.example.avalokan.domain.repository.PlaceRepository
@@ -77,9 +77,9 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AvalokanDatabase =
         Room.databaseBuilder(context, AvalokanDatabase::class.java, "avalokan.db")
-            .addMigrations(MIGRATION_9_10)
+            .addMigrations(MIGRATION_9_10, MIGRATION_10_11)
             // CONTRACT: this database is a disposable cache of Firestore
-            // content (places, events, stories). Wiping it on a schema change
+            // content (places, stories). Wiping it on a schema change
             // is safe and self-heals from the next snapshot. If user-created
             // data is ever stored here, remove this fallback and register real
             // migrations. Schemas are exported to app/schemas/ for that case.
@@ -95,9 +95,6 @@ object AppModule {
     fun providePlaceDao(database: AvalokanDatabase): PlaceDao = database.placeDao()
 
     @Provides
-    fun provideEventDao(database: AvalokanDatabase): EventDao = database.eventDao()
-
-    @Provides
     fun provideStoryDao(database: AvalokanDatabase): StoryDao = database.storyDao()
 }
 
@@ -110,9 +107,6 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindUserRepository(impl: FirestoreUserRepository): UserRepository
-
-    @Binds
-    abstract fun bindEventRepository(impl: FirestoreEventRepository): EventRepository
 
     @Binds
     abstract fun bindStoryRepository(impl: FirestoreStoryRepository): StoryRepository
@@ -130,4 +124,7 @@ abstract class StorageModule {
 
     @Binds
     abstract fun bindAvatarStore(impl: LocalAvatarStore): AvatarStore
+
+    @Binds
+    abstract fun bindUserPlaceStore(impl: LocalUserPlaceStore): UserPlaceStore
 }

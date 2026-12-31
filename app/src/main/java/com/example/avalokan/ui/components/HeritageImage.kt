@@ -60,7 +60,7 @@ import com.example.avalokan.ui.theme.OnImage
  * the card from resizing while an image loads.
  */
 object HeritageImageRatio {
-    /** Wide media card: Discover comparison cards and featured events. */
+    /** Wide media card: Discover comparison cards and story cards. */
     const val CARD = 16f / 9f
 
     /** Full-bleed detail hero. */

@@ -26,7 +26,7 @@ package com.example.avalokan.data.classification
  * existed in Firestore.
  *
  * This is NOT a second source of truth and it does not invent facts: every
- * value below is derived from the place/event/story text that is already in
+ * value below is derived from the place/story text that is already in
  * production, and the full audit is recorded in
  * `docs/classification-audit.md`. Firestore always wins when a field is
  * present, so once the collection is backfilled this catalog can be deleted
@@ -46,25 +46,12 @@ internal object LegacyClassificationCatalog {
         val livingHeritage: Boolean = false,
     )
 
-    data class EventSeed(
-        val eventKind: String,
-        val locality: String,
-        val ticketing: String,
-        val participation: String,
-        val format: String,
-        val priceBasis: String = "",
-        val secondaryCategories: List<String> = emptyList(),
-        val tags: List<String> = emptyList(),
-        val relatedPlaceIds: List<String> = emptyList(),
-    )
-
     data class StorySeed(
         val primaryCategory: String,
         val secondaryCategories: List<String> = emptyList(),
         val typologies: List<String> = emptyList(),
         val tags: List<String> = emptyList(),
         val placeIds: List<String> = emptyList(),
-        val relatedEventIds: List<String> = emptyList(),
         val period: String = "",
     )
 
@@ -242,45 +229,6 @@ internal object LegacyClassificationCatalog {
         ),
     )
 
-    private val events: Map<String, EventSeed> = mapOf(
-        "ai-conf" to EventSeed(
-            eventKind = "TECHNOLOGY_INNOVATION",
-            locality = "LOCAL",
-            ticketing = "UNKNOWN",
-            participation = "UNKNOWN",
-            format = "CONFERENCE",
-            secondaryCategories = listOf("EDUCATIONAL"),
-            tags = listOf("Artificial Intelligence", "Conference", "Kathmandu"),
-        ),
-        "chhath" to EventSeed(
-            eventKind = "FESTIVAL",
-            locality = "REGIONAL",
-            ticketing = "FREE",
-            participation = "OPEN",
-            format = "FESTIVAL",
-            secondaryCategories = listOf("RELIGIOUS_CELEBRATION"),
-            tags = listOf("Hindu Festival", "Terai", "Chhath"),
-        ),
-        "devfest-kathmandu" to EventSeed(
-            eventKind = "TECHNOLOGY_INNOVATION",
-            locality = "LOCAL",
-            ticketing = "UNKNOWN",
-            participation = "UNKNOWN",
-            format = "CONFERENCE",
-            secondaryCategories = listOf("EDUCATIONAL"),
-            tags = listOf("Google Developer Groups", "Developers", "Kathmandu"),
-        ),
-        "tihar" to EventSeed(
-            eventKind = "FESTIVAL",
-            locality = "NATIONWIDE",
-            ticketing = "FREE",
-            participation = "OPEN",
-            format = "FESTIVAL",
-            secondaryCategories = listOf("RELIGIOUS_CELEBRATION"),
-            tags = listOf("Hindu Festival", "Festival of Lights", "Deusi Bhailo", "Nepal"),
-        ),
-    )
-
     private val stories: Map<String, StorySeed> = mapOf(
         "boudhanath" to StorySeed(
             primaryCategory = "RELIGION_PHILOSOPHY",
@@ -292,6 +240,5 @@ internal object LegacyClassificationCatalog {
     )
 
     fun place(id: String): PlaceSeed? = places[id]
-    fun event(id: String): EventSeed? = events[id]
     fun story(id: String): StorySeed? = stories[id]
 }
